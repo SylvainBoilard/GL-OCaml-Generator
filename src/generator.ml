@@ -61,7 +61,19 @@ let caml_value_of_c_value value = function
   | Bigarray _ -> failwith "caml_value_of_c_value: bigarray value"
   | Unimplemented -> failwith "caml_value_of_c_value: unimplemented value"
 
-let c_array_of_caml_array param buffer =
+let get_length param implicit_input_parameters explicit_input_parameters = match param.length with
+  | None -> failwith "get_length: parameter has no length"
+  | Some length ->
+     match List.find_opt (fun other_param -> other_param.pname = length) explicit_input_parameters with
+     | Some other_param ->
+        let other_pname = replace_if_reserved_c_word other_param.pname in
+        c_value_of_caml_value other_pname other_param.caml_type
+     | None ->
+        if List.exists (fun other_param -> other_param.pname = length) implicit_input_parameters
+        then replace_if_reserved_c_word length
+        else length
+
+let c_array_of_caml_array param implicit_input_parameters explicit_input_parameters buffer =
   let gl_type =
     let open String in
     if starts_with ~prefix:"const " param.gl_type && ends_with ~suffix:" *" param.gl_type
@@ -76,29 +88,30 @@ let c_array_of_caml_array param buffer =
     | Array inner_caml_type -> c_value_of_caml_value (sprintf "Field(%s, i)" pname) inner_caml_type
     | _ -> failwith "c_array_of_caml_array: not an array"
   in
-  bprintf buffer "    const GLsizei %s_length = Wosize_val(%s);\n" pname pname;
-  bprintf buffer "    %s %s_array[%s_length];\n" gl_type pname pname;
-  bprintf buffer "    for (int i = 0; i < %s_length; ++i)\n" pname;
+  let length = get_length param implicit_input_parameters explicit_input_parameters in
+  bprintf buffer "    %s %s_array[%s];\n" gl_type pname length;
+  bprintf buffer "    for (int i = 0; i < %s; ++i)\n" length;
   bprintf buffer "        %s_array[i] = %s;\n" pname element
 
-let caml_array_of_c_array param buffer =
+let caml_array_of_c_array param implicit_input_parameters explicit_input_parameters buffer =
   let pname = replace_if_reserved_c_word param.pname in
   let inner_caml_type = match param.caml_type with
     | Array t -> t
     | _ -> failwith "caml_array_of_c_array: not an array"
   in
   bprintf buffer "    CAMLlocal1(caml_%s_array);\n" pname;
+  let length = get_length param implicit_input_parameters explicit_input_parameters in
   if inner_caml_type = Float
-  then bprintf buffer "    caml_%s_array = caml_alloc_float_array(%s_length);\n" pname pname
-  else bprintf buffer "    caml_%s_array = caml_alloc_small(0, %s_length);\n" pname pname;
-  bprintf buffer "    for (int i = 0; i < %s_length; ++i)\n" pname;
+  then bprintf buffer "    caml_%s_array = caml_alloc_float_array(%s);\n" pname length
+  else bprintf buffer "    caml_%s_array = caml_alloc_small(0, %s);\n" pname length;
+  bprintf buffer "    for (int i = 0; i < %s; ++i)\n" length;
   if inner_caml_type = Float then
     bprintf buffer "        Store_double_array_field(caml_%s_array, i, %s_array[i]);\n" pname pname
   else
     let element = caml_value_of_c_value (sprintf "%s_array[i]" pname) inner_caml_type in
     bprintf buffer "        Field(caml_%s_array, i) = %s;\n" pname element
 
-let prepare_c_output param input_parameters explicit_input_parameters buffer =
+let prepare_c_output param implicit_input_parameters explicit_input_parameters buffer =
   let pname = replace_if_reserved_c_word param.pname in
   let gl_type =
     let open String in
@@ -106,28 +119,14 @@ let prepare_c_output param input_parameters explicit_input_parameters buffer =
     then sub param.gl_type 0 (length param.gl_type - 2)
     else failwith "prepare_c_output: could not deduce element type"
   in
-  let get_length () = match param.length with
-    | Some length ->
-       begin match List.find_opt (fun other_param -> other_param.pname = length) input_parameters with
-       | Some other_param ->
-          let other_pname = replace_if_reserved_c_word other_param.pname in
-          if List.memq other_param explicit_input_parameters
-          then c_value_of_caml_value other_pname other_param.caml_type
-          else other_pname (* implicit input: local variable declared in emit_c_function *)
-       | None -> length
-       end
-    | None -> failwith "prepare_c_output: array or string has no length"
-  in
   match param.caml_type with
   | Array _ ->
-     let length = get_length () in
-     bprintf buffer "    const GLsizei %s_length = %s;\n" pname length;
-     bprintf buffer "    %s %s_array[%s_length];\n" gl_type pname pname
+     let length = get_length param implicit_input_parameters explicit_input_parameters in
+     bprintf buffer "    %s %s_array[%s];\n" gl_type pname length
   | String ->
-     let length = get_length () in
-     bprintf buffer "    const GLsizei %s_length = %s;\n" pname length;
+     let length = get_length param implicit_input_parameters explicit_input_parameters in
      bprintf buffer "    CAMLlocal1(%s_string);\n" pname;
-     bprintf buffer "    %s_string = caml_alloc_string(%s_length);\n" pname pname
+     bprintf buffer "    %s_string = caml_alloc_string(%s);\n" pname length
   | _ -> bprintf buffer "    %s %s;\n" gl_type pname
 
 let filter_by_feature enums_by_name commands_by_name features =
@@ -330,27 +329,24 @@ let emit_c_function
     if needs_block_allocation then
       bprintf buffer "    CAMLparam0();\n";
     List.iter (fun param ->
-        match param.caml_type with
-        | Array _ -> c_array_of_caml_array param buffer
-        | _ -> ()
-      ) explicit_input_parameters;
-    (* Implicit inputs (used as the length of another input parameter) get a
-       local variable, so that their value is available both for allocating
-       output arrays beforehand and for the function call itself. *)
-    List.iter (fun param ->
         let pname = replace_if_reserved_c_word param.pname in
         match List.find_opt (fun other -> other.length = Some param.pname) input_parameters with
         | Some other_param ->
            let other_pname = replace_if_reserved_c_word other_param.pname in
            let expr = match other_param.caml_type with
-             | Array _ | String -> sprintf "%s_length" other_pname
+             | Array _ | String -> sprintf "Wosize_val(%s)" other_pname
              | Bigarray _ -> sprintf "caml_ba_byte_size(Caml_ba_array_val(%s))" other_pname
              | _ -> failwith (sprintf "input parameter %s is length of dimension-less parameter %s" pname other_pname)
            in
-           bprintf buffer "    const GLsizei %s = %s;\n" pname expr
-        | None -> ()
+           bprintf buffer "    const %s %s = %s;\n" param.gl_type pname expr
+        | None -> failwith (sprintf "input parameter %s is implicit but no other parameter relates to it" pname)
       ) implicit_input_parameters;
-    List.iter (fun param -> prepare_c_output param input_parameters explicit_input_parameters buffer) output_parameters;
+    List.iter (fun param ->
+        match param.caml_type with
+        | Array _ -> c_array_of_caml_array param implicit_input_parameters explicit_input_parameters buffer
+        | _ -> ()
+      ) explicit_input_parameters;
+    List.iter (fun param -> prepare_c_output param implicit_input_parameters explicit_input_parameters buffer) output_parameters;
     if command.proto.caml_type = Unit
     then bprintf buffer "    %s(" command.proto.pname
     else bprintf buffer "    %s result = %s(" command.proto.gl_type command.proto.pname;
@@ -362,29 +358,22 @@ let emit_c_function
             | Array _ -> pname ^ "_array"
             | String -> sprintf "Bytes_val(%s_string)" pname
             | _ -> "&" ^ pname
+          else if List.memq param implicit_input_parameters then
+            replace_if_reserved_c_word pname
+          else if param.value_for = None then
+            c_value_of_caml_value pname param.caml_type
           else
-            match List.find_opt (fun other -> other.length = Some param.pname) command.params with
-            | Some _ when List.memq param implicit_input_parameters -> pname
-            | Some other_param ->
-               let other_pname = replace_if_reserved_c_word other_param.pname in
-               begin match other_param.caml_type with
-               | Array _ | String -> sprintf "%s_length" other_pname
-               | Bigarray _ -> sprintf "caml_ba_byte_size(Caml_ba_array_val(%s))" other_pname
-               | _ -> failwith (sprintf "input parameter %s is length of dimension-less parameter %s" pname other_pname)
-               end
-            | None when param.value_for <> None ->
-               (* TODO: properly figure out the type of the value before using it.
-                  At the moment this is used for glTexParameteri, which is the only function definition
-                  where we added a "value_for" attribute to a parameter, and it only takes enums. *)
-               c_value_of_caml_value pname (Enum "#DUMMY#")
-            | None -> c_value_of_caml_value pname param.caml_type
+            (* TODO: properly figure out the type of the value before using it.
+               At the moment this is used for glTexParameteri, which is the only function definition
+               where we added a "value_for" attribute to a parameter, and it only takes enums. *)
+            c_value_of_caml_value pname (Enum "#DUMMY#")
         ) command.params
       |> String.concat ", "
     in
     bprintf buffer "%s);\n" call_params;
     List.iter (fun param ->
         match param.caml_type with
-        | Array _ -> caml_array_of_c_array param buffer
+        | Array _ -> caml_array_of_c_array param implicit_input_parameters explicit_input_parameters buffer
         | _ -> ()
       ) all_explicit_outputs;
     let return_value = match all_explicit_outputs with
@@ -467,13 +456,10 @@ let emit_functions caml_out c_out buffer commands_by_name =
                not (String.ends_with ~suffix:"*" param.gl_type) || (String.starts_with ~prefix:"const" param.gl_type)
              ) command.params
          in
-         let explicit_input_parameters =
-           List.filter (fun param ->
+         let explicit_input_parameters, implicit_input_parameters =
+           List.partition (fun param ->
                List.for_all (fun other -> other.length <> Some param.pname) input_parameters
              ) input_parameters
-         in
-         let implicit_input_parameters =
-           List.filter (fun param -> not (List.memq param explicit_input_parameters)) input_parameters
          in
          let explicit_output_parameters =
            List.filter (fun param ->
