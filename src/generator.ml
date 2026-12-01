@@ -61,19 +61,19 @@ let caml_value_of_c_value value = function
   | Bigarray _ -> failwith "caml_value_of_c_value: bigarray value"
   | Unimplemented -> failwith "caml_value_of_c_value: unimplemented value"
 
-let get_length param implicit_input_parameters explicit_input_parameters = match param.length with
+let get_length param exp_in_params imp_in_params = match param.length with
   | None -> failwith "get_length: parameter has no length"
   | Some length ->
-     match List.find_opt (fun other_param -> other_param.pname = length) explicit_input_parameters with
+     match List.find_opt (fun other_param -> other_param.pname = length) exp_in_params with
      | Some other_param ->
         let other_pname = replace_if_reserved_c_word other_param.pname in
         c_value_of_caml_value other_pname other_param.caml_type
      | None ->
-        if List.exists (fun other_param -> other_param.pname = length) implicit_input_parameters
+        if List.exists (fun other_param -> other_param.pname = length) imp_in_params
         then replace_if_reserved_c_word length
         else length
 
-let c_array_of_caml_array param implicit_input_parameters explicit_input_parameters buffer =
+let c_array_of_caml_array param exp_in_params imp_in_params buffer =
   let gl_type =
     let open String in
     if starts_with ~prefix:"const " param.gl_type && ends_with ~suffix:" *" param.gl_type
@@ -88,35 +88,34 @@ let c_array_of_caml_array param implicit_input_parameters explicit_input_paramet
     | Array inner_caml_type -> c_value_of_caml_value (sprintf "Field(%s, i)" pname) inner_caml_type
     | _ -> failwith "c_array_of_caml_array: not an array"
   in
-  let length = get_length param implicit_input_parameters explicit_input_parameters in
+  let length = get_length param exp_in_params imp_in_params in
   bprintf buffer "    %s %s_array[%s];\n" gl_type pname length;
   bprintf buffer "    for (int i = 0; i < %s; ++i)\n" length;
   bprintf buffer "        %s_array[i] = %s;\n" pname element
 
-let caml_array_of_c_array param implicit_input_parameters explicit_input_parameters command enums_by_group buffer =
+let caml_array_of_c_array param exp_in_params imp_in_params command enums_by_group buffer =
   let pname = replace_if_reserved_c_word param.pname in
   let inner_caml_type = match param.caml_type with
     | Array t -> t
     | _ -> failwith "caml_array_of_c_array: not an array"
   in
   bprintf buffer "    CAMLlocal1(caml_%s_array);\n" pname;
-  let length = get_length param implicit_input_parameters explicit_input_parameters in
+  let length = get_length param exp_in_params imp_in_params in
   if inner_caml_type = Float
   then bprintf buffer "    caml_%s_array = caml_alloc_float_array(%s);\n" pname length
   else bprintf buffer "    caml_%s_array = caml_alloc_small(0, %s);\n" pname length;
   bprintf buffer "    for (int i = 0; i < %s; ++i)\n" length;
   begin match param.value_for with
+  | None when inner_caml_type = Float ->
+     bprintf buffer "        Store_double_array_field(caml_%s_array, i, %s_array[i]);\n" pname pname
   | None ->
-     if inner_caml_type = Float then
-       bprintf buffer "        Store_double_array_field(caml_%s_array, i, %s_array[i]);\n" pname pname
-     else
-       let element = caml_value_of_c_value (sprintf "%s_array[i]" pname) inner_caml_type in
-       bprintf buffer "        Field(caml_%s_array, i) = %s;\n" pname element
+     let element = caml_value_of_c_value (sprintf "%s_array[i]" pname) inner_caml_type in
+     bprintf buffer "        Field(caml_%s_array, i) = %s;\n" pname element
   | Some ref_pname ->
      (* The type of the elements depends on the value of the referenced
         parameter at runtime: switch on it and convert each element
         accordingly (enum through the gl_enums table, or plain int/bool/...). *)
-     let ref_param = List.find (fun p -> p.pname = ref_pname) command.params in
+     let ref_param = List.find (fun param -> param.pname = ref_pname) command.params in
      let[@warning "-8"] Enum group = ref_param.caml_type in
      let ref_c_name = replace_if_reserved_c_word ref_param.pname in
      let gl_type =
@@ -150,7 +149,7 @@ let caml_array_of_c_array param implicit_input_parameters explicit_input_paramet
      bprintf buffer "    }\n"
   end
 
-let prepare_c_output param implicit_input_parameters explicit_input_parameters buffer =
+let prepare_c_output param exp_in_params imp_in_params buffer =
   let pname = replace_if_reserved_c_word param.pname in
   let gl_type =
     let open String in
@@ -160,10 +159,10 @@ let prepare_c_output param implicit_input_parameters explicit_input_parameters b
   in
   match param.caml_type with
   | Array _ ->
-     let length = get_length param implicit_input_parameters explicit_input_parameters in
+     let length = get_length param exp_in_params imp_in_params in
      bprintf buffer "    %s %s_array[%s];\n" gl_type pname length
   | String ->
-     let length = get_length param implicit_input_parameters explicit_input_parameters in
+     let length = get_length param exp_in_params imp_in_params in
      bprintf buffer "    CAMLlocal1(%s_string);\n" pname;
      bprintf buffer "    %s_string = caml_alloc_string(%s);\n" pname length
   | _ -> bprintf buffer "    %s %s;\n" gl_type pname
@@ -309,9 +308,9 @@ static int COMPSIZE(...)
 
 let emit_caml_function
       caml_out command
-      explicit_input_parameters all_explicit_outputs
+      exp_in_params all_explicit_outputs
       needs_byte_version needs_block_allocation =
-  let function_type = match explicit_input_parameters with
+  let function_type = match exp_in_params with
     | [] -> "unit"
     | _ ->
        List.map (fun param ->
@@ -327,7 +326,7 @@ let emit_caml_function
              let[@warning "-8"] Enum gl_group = param.caml_type in
              sprintf "%s:([`%s] * 'a) enum" (replace_if_reserved_caml_word param.pname) gl_group
            ) else sprintf "%s:%s" (replace_if_reserved_caml_word param.pname) (string_of_caml_type param.caml_type)
-         ) explicit_input_parameters
+         ) exp_in_params
        |> String.concat " -> "
   in
   let result_type = match all_explicit_outputs with
@@ -359,15 +358,15 @@ let emit_caml_function
 
 let emit_c_function
       c_out buffer command enums_by_group
-      input_parameters explicit_input_parameters implicit_input_parameters
-      output_parameters all_explicit_outputs
+      input_params exp_in_params imp_in_params
+      output_params all_explicit_outputs
       needs_byte_version needs_block_allocation =
-  let stub_params = match explicit_input_parameters with
+  let stub_params = match exp_in_params with
     | [] -> "CAMLvoid"
     | _ ->
        List.map (fun param ->
            sprintf "value %s" (replace_if_reserved_c_word param.pname)
-         ) explicit_input_parameters
+         ) exp_in_params
        |> String.concat ", "
   in
   fprintf c_out "CAMLprim value caml_%s(%s)\n{\n" command.proto.pname stub_params;
@@ -377,7 +376,7 @@ let emit_c_function
       bprintf buffer "    CAMLparam0();\n";
     List.iter (fun param ->
         let pname = replace_if_reserved_c_word param.pname in
-        match List.find_opt (fun other -> other.length = Some param.pname) input_parameters with
+        match List.find_opt (fun other -> other.length = Some param.pname) input_params with
         | Some other_param ->
            let other_pname = replace_if_reserved_c_word other_param.pname in
            let expr = match other_param.caml_type with
@@ -387,25 +386,25 @@ let emit_c_function
            in
            bprintf buffer "    const %s %s = %s;\n" param.gl_type pname expr
         | None -> failwith (sprintf "input parameter %s is implicit but no other parameter relates to it" pname)
-      ) implicit_input_parameters;
+      ) imp_in_params;
     List.iter (fun param ->
         match param.caml_type with
-        | Array _ -> c_array_of_caml_array param implicit_input_parameters explicit_input_parameters buffer
+        | Array _ -> c_array_of_caml_array param exp_in_params imp_in_params buffer
         | _ -> ()
-      ) explicit_input_parameters;
-    List.iter (fun param -> prepare_c_output param implicit_input_parameters explicit_input_parameters buffer) output_parameters;
+      ) exp_in_params;
+    List.iter (fun param -> prepare_c_output param exp_in_params imp_in_params buffer) output_params;
     if command.proto.caml_type = Unit
     then bprintf buffer "    %s(" command.proto.pname
     else bprintf buffer "    %s result = %s(" command.proto.gl_type command.proto.pname;
     let call_params =
       List.map (fun param ->
           let pname = replace_if_reserved_c_word param.pname in
-          if List.memq param output_parameters then
+          if List.memq param output_params then
             match param.caml_type with
             | Array _ -> pname ^ "_array"
             | String -> sprintf "Bytes_val(%s_string)" pname
             | _ -> "&" ^ pname
-          else if List.memq param implicit_input_parameters then
+          else if List.memq param imp_in_params then
             replace_if_reserved_c_word pname
           else if param.value_for = None then
             c_value_of_caml_value pname param.caml_type
@@ -420,7 +419,7 @@ let emit_c_function
     bprintf buffer "%s);\n" call_params;
     List.iter (fun param ->
         match param.caml_type with
-        | Array _ -> caml_array_of_c_array param implicit_input_parameters explicit_input_parameters command enums_by_group buffer
+        | Array _ -> caml_array_of_c_array param exp_in_params imp_in_params command enums_by_group buffer
         | _ -> ()
       ) all_explicit_outputs;
     let return_value = match all_explicit_outputs with
@@ -453,13 +452,13 @@ let emit_c_function
     else bprintf buffer "    return %s;\n" return_value
   with Failure error ->
     Buffer.clear buffer;
-    List.iter (fun param -> bprintf buffer "    (void)%s;\n" (replace_if_reserved_c_word param.pname)) explicit_input_parameters;
+    List.iter (fun param -> bprintf buffer "    (void)%s;\n" (replace_if_reserved_c_word param.pname)) exp_in_params;
     bprintf buffer "    caml_failwith(\"GL.%s: %s\");\n" (remove_gl_prefix command.proto.pname) error
   end;
   bprintf buffer "}\n\n";
   if needs_byte_version then (
     let call_params =
-      List.mapi (fun i _ -> sprintf "val_array[%d]" i) explicit_input_parameters
+      List.mapi (fun i _ -> sprintf "val_array[%d]" i) exp_in_params
       |> String.concat ", "
     in
     bprintf buffer "CAMLprim value caml_%s_byte(value* val_array, int val_count)\n{\n    (void)val_count;\n    return caml_%s(%s);\n}\n\n"
@@ -474,7 +473,7 @@ let emit_c_function
 let retype_params_with_shared_length command =
   let all_params = command.proto :: command.params in
   let length_use_count l =
-    List.length (List.filter (fun p -> p.length = Some l) all_params)
+    List.length (List.filter (fun param -> param.length = Some l) all_params)
   in
   let bigarray_to_array = function
     | Bigarray ("int32", _) | Bigarray ("nativeint", _) | Bigarray ("char", _) -> Some (Array Int)
@@ -492,33 +491,37 @@ let retype_params_with_shared_length command =
   in
   {command with params = List.map adjust command.params}
 
+let partition_params_in_out params =
+  List.partition (fun param ->
+      not (String.ends_with ~suffix:"*" param.gl_type)
+      || (String.starts_with ~prefix:"const" param.gl_type)
+    ) params
+
+let partition_params_exp_imp params =
+  List.partition (fun param ->
+      List.for_all (fun other -> other.length <> Some param.pname) params
+    ) params
+
 let emit_functions caml_out c_out buffer commands_by_name enums_by_group =
   Hashtbl.to_seq_values commands_by_name
   |> List.of_seq
   |> List.sort (fun c1 c2 -> String.compare c1.proto.pname c2.proto.pname)
   |> List.iter (fun command ->
          let command = retype_params_with_shared_length command in
-         let input_parameters, output_parameters =
-           List.partition (fun param ->
-               not (String.ends_with ~suffix:"*" param.gl_type) || (String.starts_with ~prefix:"const" param.gl_type)
-             ) command.params
-         in
-         let explicit_input_parameters, implicit_input_parameters =
-           List.partition (fun param ->
-               List.for_all (fun other -> other.length <> Some param.pname) input_parameters
-             ) input_parameters
-         in
-         let explicit_output_parameters =
-           List.filter (fun param ->
-               List.for_all (fun other -> other.length <> Some param.pname) output_parameters
-             ) output_parameters
-         in
+         let input_params, output_params = partition_params_in_out command.params in
+         let exp_in_params, imp_in_params = partition_params_exp_imp input_params in
+         let exp_out_params, imp_out_params = partition_params_exp_imp output_params in
+         if imp_out_params <> [] then (
+           List.map (fun param -> param.pname) imp_out_params
+           |> String.concat "\", \""
+           |> warn_at "gl.xml" command.line "Command \"%s\" has implicit output(s) %s.\n%!" command.proto.pname
+         );
          let all_explicit_outputs =
            if command.proto.caml_type = Unit
-           then explicit_output_parameters
-           else command.proto :: explicit_output_parameters
+           then exp_out_params
+           else command.proto :: exp_out_params
          in
-         let needs_byte_version = List.compare_length_with explicit_input_parameters 5 > 0 in
+         let needs_byte_version = List.compare_length_with exp_in_params 5 > 0 in
          let needs_block_allocation =
            List.compare_length_with all_explicit_outputs 1 > 0
            || List.exists (fun param -> is_caml_type_block param.caml_type) all_explicit_outputs
@@ -529,7 +532,7 @@ let emit_functions caml_out c_out buffer commands_by_name enums_by_group =
            output_file caml_out override_caml_filename
          else
            emit_caml_function caml_out command
-             explicit_input_parameters all_explicit_outputs
+             exp_in_params all_explicit_outputs
              needs_byte_version needs_block_allocation;
          let override_c_filename = sprintf "overrides/%s.c" command.proto.pname in
          if Sys.file_exists override_c_filename then (
@@ -537,8 +540,8 @@ let emit_functions caml_out c_out buffer commands_by_name enums_by_group =
            output_char c_out '\n'
          ) else
            emit_c_function c_out buffer command enums_by_group
-             input_parameters explicit_input_parameters implicit_input_parameters
-             output_parameters all_explicit_outputs
+             input_params exp_in_params imp_in_params
+             output_params all_explicit_outputs
              needs_byte_version needs_block_allocation
        )
 

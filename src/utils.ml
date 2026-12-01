@@ -49,6 +49,6 @@ let output_file out_channel filename =
   close_in_noerr in_channel
 
 let warn_at filename line fmt =
-  Printf.ksprintf (fun s -> Printf.eprintf "%s:%5d: %s\n%!" filename line s) fmt
+  Printf.ksprintf (fun s -> Printf.eprintf "%s:%5d:  %s\n%!" filename line s) fmt
 
 let warn filename (line, _col) fmt = warn_at filename line fmt
