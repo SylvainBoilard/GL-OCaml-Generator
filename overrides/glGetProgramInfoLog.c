@@ -8,4 +8,3 @@ CAMLprim value caml_glGetProgramInfoLog(value program)
     glGetProgramInfoLog(Int_val(program), length, NULL, Bytes_val(infoLog_string));
     CAMLreturn(infoLog_string);
 }
-

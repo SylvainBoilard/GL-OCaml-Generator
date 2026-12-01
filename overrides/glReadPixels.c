@@ -38,4 +38,3 @@ CAMLprim value caml_glReadPixels_byte(value* val_array, int val_count)
     (void)val_count;
     return caml_glReadPixels(val_array[0], val_array[1], val_array[2], val_array[3], val_array[4], val_array[5]);
 }
-

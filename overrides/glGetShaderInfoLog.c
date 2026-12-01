@@ -8,4 +8,3 @@ CAMLprim value caml_glGetShaderInfoLog(value shader)
     glGetShaderInfoLog(Int_val(shader), length, NULL, Bytes_val(infoLog_string));
     CAMLreturn(infoLog_string);
 }
-

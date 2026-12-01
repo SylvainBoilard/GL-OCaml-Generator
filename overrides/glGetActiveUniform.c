@@ -17,4 +17,3 @@ CAMLprim value caml_glGetActiveUniform(value program, value index)
     Field(result_tuple, 2) = name_string;
     CAMLreturn(result_tuple);
 }
-

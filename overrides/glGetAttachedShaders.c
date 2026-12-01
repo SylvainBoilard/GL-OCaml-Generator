@@ -11,4 +11,3 @@ CAMLprim value caml_glGetAttachedShaders(value program)
         Field(caml_shaders_array, i) = Val_int(shaders_array[i]);
     CAMLreturn(caml_shaders_array);
 }
-

@@ -11,4 +11,3 @@ CAMLprim value caml_glShaderSource(value shader, value string)
     glShaderSource(Int_val(shader), string_count, string_array, length_array);
     return Val_unit;
 }
-

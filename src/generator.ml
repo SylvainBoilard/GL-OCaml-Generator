@@ -530,9 +530,10 @@ let emit_functions caml_out c_out buffer commands_by_name enums_by_group =
              explicit_input_parameters all_explicit_outputs
              needs_byte_version needs_block_allocation;
          let override_c_filename = sprintf "overrides/%s.c" command.proto.pname in
-         if Sys.file_exists override_c_filename then
-           output_file c_out override_c_filename
-         else
+         if Sys.file_exists override_c_filename then (
+           output_file c_out override_c_filename;
+           output_char c_out '\n'
+         ) else
            emit_c_function c_out buffer command enums_by_group
              input_parameters explicit_input_parameters implicit_input_parameters
              output_parameters all_explicit_outputs

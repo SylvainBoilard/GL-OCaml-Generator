@@ -8,4 +8,3 @@ CAMLprim value caml_glGetShaderSource(value shader)
     glGetShaderSource(Int_val(shader), length, NULL, Bytes_val(source_string));
     CAMLreturn(source_string);
 }
-
