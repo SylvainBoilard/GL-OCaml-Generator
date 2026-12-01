@@ -117,9 +117,9 @@ let rec attrs_assoc_opt key = function
 
 let propagate_groups_by_value enums =
   let enums =
-    if is_weakly_ordered (fun e1 e2 -> String.compare e1.value e2.value) enums
-    then enums
-    else List.sort (fun e1 e2 -> String.compare e1.value e2.value) enums
+    List.map (fun enum -> int_of_string enum.value, enum) enums
+    |> List.sort (fun e1 e2 -> fst e1 - fst e2)
+    |> List.map snd
   in
   let rec aux acc staged value groups = function
     | [] ->

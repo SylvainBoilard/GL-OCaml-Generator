@@ -55,7 +55,7 @@ let caml_value_of_c_value value = function
   | Float -> sprintf "caml_copy_double(%s)" value
   | String -> sprintf "caml_copy_string(%s)" value
   | Int64 -> sprintf "caml_copy_int64(%s)" value
-  | Enum _ -> sprintf "Val_int(find_enum_offset(gl_enums, sizeof(gl_enums) / sizeof(*gl_enums), %s))" value
+  | Enum _ -> sprintf "Val_int(FIND_VALUE_OFFSET(gl_enums, %s))" value
   | List _ -> failwith "caml_value_of_c_value: list value"
   | Array _ -> sprintf "caml_%s_array" value
   | Bigarray _ -> failwith "caml_value_of_c_value: bigarray value"
@@ -129,7 +129,7 @@ let caml_array_of_c_array param implicit_input_parameters explicit_input_paramet
        Option.value (Hashtbl.find_opt enums_by_group group) ~default:[]
        |> List.filter_map (fun enum ->
               let convert = match enum.value_group, enum.value_type with
-                | Some _, _ -> Some "Val_int(find_enum_offset(gl_enums, sizeof(gl_enums) / sizeof(*gl_enums), p))"
+                | Some _, _ -> Some "Val_int(FIND_VALUE_OFFSET(gl_enums, p))"
                 | None, Some "bool" -> Some "Val_bool(p)"
                 | None, Some "int" -> Some "Val_int(p)"
                 | None, Some "float" -> Some "caml_copy_double(p)"
@@ -284,19 +284,21 @@ let emit_c_glenums_translation_table c_out buffer enums_sorted_by_value =
   Buffer.output_buffer c_out buffer
 
 let emit_c_static_functions c_out =
-  fprintf c_out "static size_t find_enum_offset(const GLenum gl_enums[], size_t length, GLenum gl_enum)
+  fprintf c_out "static size_t find_value_offset(const int array[], size_t length, int value)
 {
     size_t min = 0, max = length;
     while (min < max)
     {
         size_t mean = (min + max) / 2;
-        if (gl_enums[mean] < gl_enum)
+        if (array[mean] < value)
             min = mean + 1;
         else
             max = mean;
     }
     return min;
 }
+
+#define FIND_VALUE_OFFSET(array, value) find_value_offset(array, sizeof(array) / sizeof(*array), value)
 
 static int COMPSIZE(...)
 {
@@ -581,8 +583,10 @@ let () =
   let () =
     let enums_sorted_by_value =
       Hashtbl.to_seq_values enums_by_name
+      |> Seq.map (fun enum -> int_of_string enum.value, enum)
       |> List.of_seq
-      |> List.sort (fun e1 e2 -> String.compare e1.value e2.value)
+      |> List.sort (fun e1 e2 -> fst e1 - fst e2)
+      |> List.map snd
     in
     emit_caml_types caml_out buffer types enums_sorted_by_value;
     emit_c_glenums_translation_table c_out buffer enums_sorted_by_value

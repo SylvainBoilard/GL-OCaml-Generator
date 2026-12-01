@@ -13,7 +13,7 @@ CAMLprim value caml_glGetActiveUniform(value program, value index)
     CAMLlocal1(result_tuple);
     result_tuple = caml_alloc_small(0, 3);
     Field(result_tuple, 0) = Val_int(size);
-    Field(result_tuple, 1) = Val_int(find_enum_offset(gl_enums, sizeof(gl_enums) / sizeof(*gl_enums), type));
+    Field(result_tuple, 1) = Val_int(FIND_VALUE_OFFSET(gl_enums, type));
     Field(result_tuple, 2) = name_string;
     CAMLreturn(result_tuple);
 }
