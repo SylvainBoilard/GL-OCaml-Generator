@@ -93,7 +93,7 @@ let c_array_of_caml_array param exp_in_params imp_in_params buffer =
   bprintf buffer "    for (int i = 0; i < %s; ++i)\n" length;
   bprintf buffer "        %s_array[i] = %s;\n" pname element
 
-let caml_array_of_c_array param exp_in_params imp_in_params command enums_by_group buffer =
+let caml_array_of_c_array param exp_in_params imp_in_params command buffer =
   let pname = replace_if_reserved_c_word param.pname in
   let inner_caml_type = match param.caml_type with
     | Array t -> t
@@ -104,6 +104,19 @@ let caml_array_of_c_array param exp_in_params imp_in_params command enums_by_gro
   if inner_caml_type = Float
   then bprintf buffer "    caml_%s_array = caml_alloc_float_array(%s);\n" pname length
   else bprintf buffer "    caml_%s_array = caml_alloc_small(0, %s);\n" pname length;
+  begin match param.value_for with
+  | Some ref_pname ->
+     (* The type of the elements depends on the value of the referenced
+        parameter at runtime: look up the value type once in the global
+        gl_enums_value_type table (parallel to gl_enums, so the OCaml enum
+        value is directly the index), then convert each element with the
+        Val_by_type function. *)
+     let ref_param = List.find (fun param -> param.pname = ref_pname) command.params in
+     let[@warning "-8"] Enum _group = ref_param.caml_type in
+     bprintf buffer "    const enum gl_value_type %s_type = gl_enums_value_type[Int_val(%s)];\n"
+       pname (replace_if_reserved_c_word ref_param.pname)
+  | None -> ()
+  end;
   bprintf buffer "    for (int i = 0; i < %s; ++i)\n" length;
   begin match param.value_for with
   | None when inner_caml_type = Float ->
@@ -111,42 +124,8 @@ let caml_array_of_c_array param exp_in_params imp_in_params command enums_by_gro
   | None ->
      let element = caml_value_of_c_value (sprintf "%s_array[i]" pname) inner_caml_type in
      bprintf buffer "        Field(caml_%s_array, i) = %s;\n" pname element
-  | Some ref_pname ->
-     (* The type of the elements depends on the value of the referenced
-        parameter at runtime: switch on it and convert each element
-        accordingly (enum through the gl_enums table, or plain int/bool/...). *)
-     let ref_param = List.find (fun param -> param.pname = ref_pname) command.params in
-     let[@warning "-8"] Enum group = ref_param.caml_type in
-     let ref_c_name = replace_if_reserved_c_word ref_param.pname in
-     let gl_type =
-       let open String in
-       if ends_with ~suffix:" *" param.gl_type
-       then sub param.gl_type 0 (length param.gl_type - 2)
-       else failwith "caml_array_of_c_array: could not deduce element type"
-     in
-     let cases =
-       Option.value (Hashtbl.find_opt enums_by_group group) ~default:[]
-       |> List.filter_map (fun enum ->
-              let convert = match enum.value_group, enum.value_type with
-                | Some _, _ -> Some "Val_int(FIND_VALUE_OFFSET(gl_enums, p))"
-                | None, Some "bool" -> Some "Val_bool(p)"
-                | None, Some "int" -> Some "Val_int(p)"
-                | None, Some "float" -> Some "caml_copy_double(p)"
-                | None, Some _ -> Some "Val_int(p)"
-                | None, None -> None
-              in
-              Option.map (fun c -> sprintf "        case %s: v = %s; break;\n" enum.ename c) convert)
-     in
-     bprintf buffer "    {\n";
-     bprintf buffer "        %s p = %s_array[i];\n" gl_type pname;
-     bprintf buffer "        value v;\n";
-     bprintf buffer "        switch (gl_enums[Int_val(%s)])\n" ref_c_name;
-     bprintf buffer "        {\n";
-     List.iter (fun case_line -> bprintf buffer "%s" case_line) cases;
-     bprintf buffer "        default: v = Val_int(p); break;\n";
-     bprintf buffer "        }\n";
-     bprintf buffer "        Field(caml_%s_array, i) = v;\n" pname;
-     bprintf buffer "    }\n"
+  | Some _ref_pname ->
+     bprintf buffer "        Field(caml_%s_array, i) = Val_by_type(%s_type, %s_array[i]);\n" pname pname pname
   end
 
 let prepare_c_output param exp_in_params imp_in_params buffer =
@@ -254,6 +233,13 @@ static value Val_cptr(void* p)
 
 #define Cptr_val(t, v) ((t)((v) & ~1))
 
+enum gl_value_type
+{
+    Enum,
+    Int,
+    Bool
+};
+
 " (string_of_api api) version (get_gl_include_file_name api version)
 
 let emit_caml_types caml_out buffer types enums_sorted_by_value =
@@ -280,6 +266,22 @@ let emit_c_glenums_translation_table c_out buffer enums_sorted_by_value =
   bprintf buffer "const GLenum gl_enums[] = {\n";
   List.iter (fun enum -> bprintf buffer "    %s, // %s\n" enum.ename enum.value) enums_sorted_by_value;
   bprintf buffer "};\n\n";
+  (* Type of the payload selected by each enum when it is used as a
+     "value_for" selector.  This table is parallel to gl_enums, so the type
+     of a selector s is gl_enums_value_type[Int_val(s)]. *)
+  bprintf buffer "const enum gl_value_type gl_enums_value_type[] = {\n";
+  List.iter (fun enum ->
+      let value_type = match enum.value_group, enum.value_type with
+        | Some _, _ -> "Enum"
+        | None, (None | Some "int") -> "Int"
+        | None, Some "bool" -> "Bool"
+        | None, Some value_type ->
+           warn_at "gl.xml" enum.line "unexpected value_type \"%s\" for enum \"%s\"; subtituting \"int\"." value_type enum.ename;
+           "Int"
+      in
+      bprintf buffer "    %s, // %s\n" value_type enum.ename
+    ) enums_sorted_by_value;
+  bprintf buffer "};\n\n";
   Buffer.output_buffer c_out buffer
 
 let emit_c_static_functions c_out =
@@ -298,6 +300,15 @@ let emit_c_static_functions c_out =
 }
 
 #define FIND_VALUE_OFFSET(array, value) find_value_offset(array, sizeof(array) / sizeof(*array), value)
+
+static inline value Val_by_type(enum gl_value_type t, GLint p)
+{
+    if (t == Enum)
+        return Val_int(FIND_VALUE_OFFSET(gl_enums, p));
+    if (t == Bool)
+        return Val_bool(p);
+    return Val_int(p);
+}
 
 static int COMPSIZE(...)
 {
@@ -357,7 +368,7 @@ let emit_caml_function
     (remove_gl_prefix command.proto.pname) function_type result_type stub_names attributes
 
 let emit_c_function
-      c_out buffer command enums_by_group
+      c_out buffer command
       input_params exp_in_params imp_in_params
       output_params all_explicit_outputs
       needs_byte_version needs_block_allocation =
@@ -419,7 +430,7 @@ let emit_c_function
     bprintf buffer "%s);\n" call_params;
     List.iter (fun param ->
         match param.caml_type with
-        | Array _ -> caml_array_of_c_array param exp_in_params imp_in_params command enums_by_group buffer
+        | Array _ -> caml_array_of_c_array param exp_in_params imp_in_params command buffer
         | _ -> ()
       ) all_explicit_outputs;
     let return_value = match all_explicit_outputs with
@@ -502,7 +513,7 @@ let partition_params_exp_imp params =
       List.for_all (fun other -> other.length <> Some param.pname) params
     ) params
 
-let emit_functions caml_out c_out buffer commands_by_name enums_by_group =
+let emit_functions caml_out c_out buffer commands_by_name =
   Hashtbl.to_seq_values commands_by_name
   |> List.of_seq
   |> List.sort (fun c1 c2 -> String.compare c1.proto.pname c2.proto.pname)
@@ -539,7 +550,7 @@ let emit_functions caml_out c_out buffer commands_by_name enums_by_group =
            output_file c_out override_c_filename;
            output_char c_out '\n'
          ) else
-           emit_c_function c_out buffer command enums_by_group
+           emit_c_function c_out buffer command
              input_params exp_in_params imp_in_params
              output_params all_explicit_outputs
              needs_byte_version needs_block_allocation
@@ -596,8 +607,7 @@ let () =
   in
   Buffer.reset buffer;
   emit_c_static_functions c_out;
-  let enums_by_group = hash_enums_by_group enums_by_name in
-  emit_functions caml_out c_out buffer commands_by_name enums_by_group;
+  emit_functions caml_out c_out buffer commands_by_name;
   close_out caml_out;
   close_out c_out;
   eprintf "Generated in %.6f seconds (CPU time).\n%!" (Sys.time ())
