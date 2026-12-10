@@ -1,0 +1,1 @@
+external debugMessageCallback : callback:(source:[`DebugSource] enum -> kind:[`DebugType] enum -> id:int -> severity:[`DebugSeverity] enum -> message:string -> unit) -> unit = "caml_glDebugMessageCallback"
