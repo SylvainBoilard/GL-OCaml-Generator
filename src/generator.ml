@@ -112,7 +112,6 @@ let caml_array_of_c_array param exp_in_params imp_in_params command buffer =
         value is directly the index), then convert each element with the
         Val_by_type function. *)
      let ref_param = List.find (fun param -> param.pname = ref_pname) command.params in
-     let[@warning "-8"] Enum _group = ref_param.caml_type in
      bprintf buffer "    const enum gl_value_type %s_type = gl_enums_value_type[Int_val(%s)];\n"
        pname (replace_if_reserved_c_word ref_param.pname)
   | None -> ()
