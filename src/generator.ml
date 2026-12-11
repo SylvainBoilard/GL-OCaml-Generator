@@ -103,7 +103,7 @@ let caml_array_of_c_array param exp_in_params imp_in_params command buffer =
   let length = get_length param exp_in_params imp_in_params in
   if inner_caml_type = Float
   then bprintf buffer "    caml_%s_array = caml_alloc_float_array(%s);\n" pname length
-  else bprintf buffer "    caml_%s_array = caml_alloc_small(0, %s);\n" pname length;
+  else bprintf buffer "    caml_%s_array = caml_alloc(0, %s);\n" pname length;
   begin match param.value_for with
   | Some ref_pname ->
      (* The type of the elements depends on the value of the referenced
@@ -443,7 +443,7 @@ let emit_c_function
          else caml_value_of_c_value pname param.caml_type
       | _ ->
          bprintf buffer "    CAMLlocal1(result_tuple);\n";
-         bprintf buffer "    result_tuple = caml_alloc_small(0, %d);\n" (List.length all_explicit_outputs);
+         bprintf buffer "    result_tuple = caml_alloc(0, %d);\n" (List.length all_explicit_outputs);
          List.iteri (fun i param ->
              let value =
                if param == command.proto then
