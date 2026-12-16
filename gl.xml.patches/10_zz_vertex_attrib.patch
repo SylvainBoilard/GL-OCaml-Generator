@@ -1,0 +1,65 @@
+--- a/gl.xml
++++ b/gl.xml
+@@ -3165,7 +3165,7 @@
+         <enum value="0x8620" name="GL_VERTEX_PROGRAM_ARB" group="ProgramTarget"/>
+         <enum value="0x8620" name="GL_VERTEX_PROGRAM_NV"/>
+         <enum value="0x8621" name="GL_VERTEX_STATE_PROGRAM_NV"/>
+-        <enum value="0x8622" name="GL_VERTEX_ATTRIB_ARRAY_ENABLED" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName"/>
++        <enum value="0x8622" name="GL_VERTEX_ATTRIB_ARRAY_ENABLED" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName" value_type="bool"/>
+         <enum value="0x8622" name="GL_VERTEX_ATTRIB_ARRAY_ENABLED_ARB"/>
+         <enum value="0x8623" name="GL_ATTRIB_ARRAY_SIZE_NV"/>
+         <enum value="0x8623" name="GL_VERTEX_ATTRIB_ARRAY_SIZE" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName"/>
+@@ -3490,7 +3490,7 @@
+         <enum value="0x874B" name="GL_REPLACE_VALUE_AMD"/>
+         <enum value="0x874C" name="GL_STENCIL_OP_VALUE_AMD"/>
+         <enum value="0x874D" name="GL_STENCIL_BACK_OP_VALUE_AMD"/>
+-        <enum value="0x874E" name="GL_VERTEX_ATTRIB_ARRAY_LONG" group="VertexArrayPName,VertexAttribPropertyARB"/>
++        <enum value="0x874E" name="GL_VERTEX_ATTRIB_ARRAY_LONG" group="VertexArrayPName,VertexAttribPropertyARB" value_type="bool"/>
+         <enum value="0x874F" name="GL_OCCLUSION_QUERY_EVENT_MASK_AMD"/>
+     </enums>
+ 
+@@ -3936,7 +3936,7 @@
+         <enum value="0x8868" name="GL_MAX_FRAGMENT_PROGRAM_LOCAL_PARAMETERS_NV"/>
+         <enum value="0x8869" name="GL_MAX_VERTEX_ATTRIBS" group="GetPName"/>
+         <enum value="0x8869" name="GL_MAX_VERTEX_ATTRIBS_ARB"/>
+-        <enum value="0x886A" name="GL_VERTEX_ATTRIB_ARRAY_NORMALIZED" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName"/>
++        <enum value="0x886A" name="GL_VERTEX_ATTRIB_ARRAY_NORMALIZED" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName" value_type="bool"/>
+         <enum value="0x886A" name="GL_VERTEX_ATTRIB_ARRAY_NORMALIZED_ARB"/>
+             <unused start="0x886B" vendor="NV"/>
+         <enum value="0x886C" name="GL_MAX_TESS_CONTROL_INPUT_COMPONENTS" group="GetPName"/>
+@@ -4150,7 +4150,7 @@
+         <enum value="0x88FB" name="GL_ONE_MINUS_SRC1_ALPHA_EXT"/>
+         <enum value="0x88FC" name="GL_MAX_DUAL_SOURCE_DRAW_BUFFERS" group="GetPName"/>
+         <enum value="0x88FC" name="GL_MAX_DUAL_SOURCE_DRAW_BUFFERS_EXT"/>
+-        <enum value="0x88FD" name="GL_VERTEX_ATTRIB_ARRAY_INTEGER" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName"/>
++        <enum value="0x88FD" name="GL_VERTEX_ATTRIB_ARRAY_INTEGER" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName" value_type="bool"/>
+         <enum value="0x88FD" name="GL_VERTEX_ATTRIB_ARRAY_INTEGER_EXT" group="VertexAttribPropertyARB"/>
+         <enum value="0x88FD" name="GL_VERTEX_ATTRIB_ARRAY_INTEGER_NV"/>
+         <enum value="0x88FE" name="GL_VERTEX_ATTRIB_ARRAY_DIVISOR" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName"/>
+@@ -16020,7 +16020,7 @@
+             <proto>void <name>glGetVertexAttribIiv</name></proto>
+             <param><ptype>GLuint</ptype> <name>index</name></param>
+             <param group="VertexAttribEnum"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param len="1"><ptype>GLint</ptype> *<name>params</name></param>
++            <param len="1" value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
+         </command>
+         <command>
+             <proto>void <name>glGetVertexAttribIivEXT</name></proto>
+@@ -16033,7 +16033,7 @@
+             <proto>void <name>glGetVertexAttribIuiv</name></proto>
+             <param><ptype>GLuint</ptype> <name>index</name></param>
+             <param group="VertexAttribEnum"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param len="1"><ptype>GLuint</ptype> *<name>params</name></param>
++            <param len="1" value_for="pname"><ptype>GLuint</ptype> *<name>params</name></param>
+         </command>
+         <command>
+             <proto>void <name>glGetVertexAttribIuivEXT</name></proto>
+@@ -16144,7 +16144,7 @@
+             <proto>void <name>glGetVertexAttribiv</name></proto>
+             <param><ptype>GLuint</ptype> <name>index</name></param>
+             <param group="VertexAttribPropertyARB"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param len="4"><ptype>GLint</ptype> *<name>params</name></param>
++            <param len="4" value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
+             <glx type="vendor" opcode="1303"/>
+         </command>
+         <command>

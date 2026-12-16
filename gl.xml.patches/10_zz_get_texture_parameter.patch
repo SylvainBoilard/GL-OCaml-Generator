@@ -1,0 +1,65 @@
+--- a/gl.xml
++++ b/gl.xml
+@@ -939,7 +939,7 @@
+             <unused start="0x0DF5" end="0xFFFF" comment="Unused for GetPName"/>
+         <enum value="0x1000" name="GL_TEXTURE_WIDTH" group="TextureParameterName,GetTextureParameter"/>
+         <enum value="0x1001" name="GL_TEXTURE_HEIGHT" group="TextureParameterName,GetTextureParameter"/>
+-        <enum value="0x1003" name="GL_TEXTURE_INTERNAL_FORMAT" group="TextureParameterName,GetTextureParameter"/>
++        <enum value="0x1003" name="GL_TEXTURE_INTERNAL_FORMAT" group="TextureParameterName,GetTextureParameter" value_group="InternalFormat"/>
+         <enum value="0x1003" name="GL_TEXTURE_COMPONENTS" group="TextureParameterName,GetTextureParameter"/>
+         <enum value="0x1004" name="GL_TEXTURE_BORDER_COLOR" group="SamplerParameterF,GetTextureParameter,TextureParameterName"/>
+         <enum value="0x1004" name="GL_TEXTURE_BORDER_COLOR_EXT"/>
+@@ -6071,7 +6071,7 @@
+         <enum value="0x9105" name="GL_TEXTURE_BINDING_2D_MULTISAMPLE_ARRAY" group="GetPName"/>
+         <enum value="0x9105" name="GL_TEXTURE_BINDING_2D_MULTISAMPLE_ARRAY_OES"/>
+         <enum value="0x9106" name="GL_TEXTURE_SAMPLES" group="GetTextureParameter"/>
+-        <enum value="0x9107" name="GL_TEXTURE_FIXED_SAMPLE_LOCATIONS" group="GetTextureParameter"/>
++        <enum value="0x9107" name="GL_TEXTURE_FIXED_SAMPLE_LOCATIONS" group="GetTextureParameter" value_type="bool"/>
+         <enum value="0x9108" name="GL_SAMPLER_2D_MULTISAMPLE" group="AttributeType,UniformType"/>
+         <enum value="0x9109" name="GL_INT_SAMPLER_2D_MULTISAMPLE" group="AttributeType,UniformType"/>
+         <enum value="0x910A" name="GL_UNSIGNED_INT_SAMPLER_2D_MULTISAMPLE" group="AttributeType,UniformType"/>
+@@ -6130,7 +6130,7 @@
+         <enum value="0x912C" name="GL_PACK_COMPRESSED_BLOCK_HEIGHT"/>
+         <enum value="0x912D" name="GL_PACK_COMPRESSED_BLOCK_DEPTH"/>
+         <enum value="0x912E" name="GL_PACK_COMPRESSED_BLOCK_SIZE"/>
+-        <enum value="0x912F" name="GL_TEXTURE_IMMUTABLE_FORMAT" group="GetTextureParameter"/>
++        <enum value="0x912F" name="GL_TEXTURE_IMMUTABLE_FORMAT" group="GetTextureParameter" value_type="bool"/>
+         <enum value="0x912F" name="GL_TEXTURE_IMMUTABLE_FORMAT_EXT"/>
+     </enums>
+ 
+@@ -15505,7 +15505,7 @@
+             <param group="TextureTarget"><ptype>GLenum</ptype> <name>target</name></param>
+             <param kind="CheckedInt32"><ptype>GLint</ptype> <name>level</name></param>
+             <param group="GetTextureParameter"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param len="COMPSIZE(pname)"><ptype>GLint</ptype> *<name>params</name></param>
++            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
+             <glx type="single" opcode="139"/>
+         </command>
+         <command>
+@@ -15519,7 +15519,7 @@
+             <proto>void <name>glGetTexParameterIiv</name></proto>
+             <param group="TextureTarget"><ptype>GLenum</ptype> <name>target</name></param>
+             <param group="GetTextureParameter"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param len="COMPSIZE(pname)"><ptype>GLint</ptype> *<name>params</name></param>
++            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
+             <glx type="single" opcode="203"/>
+         </command>
+         <command>
+@@ -15540,7 +15540,7 @@
+             <proto>void <name>glGetTexParameterIuiv</name></proto>
+             <param group="TextureTarget"><ptype>GLenum</ptype> <name>target</name></param>
+             <param group="GetTextureParameter"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param len="COMPSIZE(pname)"><ptype>GLuint</ptype> *<name>params</name></param>
++            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLuint</ptype> *<name>params</name></param>
+             <glx type="single" opcode="204"/>
+         </command>
+         <command>
+@@ -15574,7 +15574,7 @@
+             <proto>void <name>glGetTexParameteriv</name></proto>
+             <param group="TextureTarget"><ptype>GLenum</ptype> <name>target</name></param>
+             <param group="GetTextureParameter"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param len="COMPSIZE(pname)"><ptype>GLint</ptype> *<name>params</name></param>
++            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
+             <glx type="single" opcode="137"/>
+         </command>
+         <command>

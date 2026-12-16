@@ -1,0 +1,32 @@
+--- a/gl.xml
++++ b/gl.xml
+@@ -4445,7 +4445,7 @@
+         <enum value="0x8B4D" name="GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS" group="GetPName"/>
+         <enum value="0x8B4D" name="GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS_ARB"/>
+         <enum value="0x8B4E" name="GL_OBJECT_TYPE_ARB"/>
+-        <enum value="0x8B4F" name="GL_SHADER_TYPE" group="ShaderParameterName"/>
++        <enum value="0x8B4F" name="GL_SHADER_TYPE" group="ShaderParameterName" value_group="ShaderType"/>
+         <enum value="0x8B4F" name="GL_OBJECT_SUBTYPE_ARB"/>
+     </enums>
+ 
+@@ -4510,9 +4510,9 @@
+     </enums>
+ 
+     <enums namespace="GL" start="0x8B80" end="0x8B8F" vendor="ARB">
+-        <enum value="0x8B80" name="GL_DELETE_STATUS" group="ProgramPropertyARB,ShaderParameterName"/>
++        <enum value="0x8B80" name="GL_DELETE_STATUS" group="ProgramPropertyARB,ShaderParameterName" value_type="bool"/>
+         <enum value="0x8B80" name="GL_OBJECT_DELETE_STATUS_ARB"/>
+-        <enum value="0x8B81" name="GL_COMPILE_STATUS" group="ShaderParameterName"/>
++        <enum value="0x8B81" name="GL_COMPILE_STATUS" group="ShaderParameterName" value_type="bool"/>
+         <enum value="0x8B81" name="GL_OBJECT_COMPILE_STATUS_ARB"/>
+         <enum value="0x8B82" name="GL_LINK_STATUS" group="ProgramPropertyARB"/>
+         <enum value="0x8B82" name="GL_OBJECT_LINK_STATUS_ARB"/>
+@@ -15329,7 +15329,7 @@
+             <proto>void <name>glGetShaderiv</name></proto>
+             <param class="shader"><ptype>GLuint</ptype> <name>shader</name></param>
+             <param group="ShaderParameterName"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param len="COMPSIZE(pname)"><ptype>GLint</ptype> *<name>params</name></param>
++            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
+             <glx type="single" opcode="198"/>
+         </command>
+         <command>

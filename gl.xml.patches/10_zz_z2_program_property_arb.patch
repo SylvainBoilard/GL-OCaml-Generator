@@ -1,0 +1,124 @@
+--- a/gl.xml
++++ b/gl.xml
+@@ -2134,7 +2134,7 @@
+         <enum value="0x8264" name="GL_MAX_COMPUTE_ATOMIC_COUNTER_BUFFERS" group="GetPName"/>
+         <enum value="0x8265" name="GL_MAX_COMPUTE_ATOMIC_COUNTERS" group="GetPName"/>
+         <enum value="0x8266" name="GL_MAX_COMBINED_COMPUTE_UNIFORM_COMPONENTS" group="GetPName"/>
+-        <enum value="0x8267" name="GL_COMPUTE_WORK_GROUP_SIZE" group="ProgramPropertyARB"/>
++        <enum value="0x8267" name="GL_COMPUTE_WORK_GROUP_SIZE" group="ProgramPropertyARB" value_type="int"/>
+         <enum value="0x8268" name="GL_DEBUG_TYPE_MARKER" group="DebugType"/>
+         <enum value="0x8268" name="GL_DEBUG_TYPE_MARKER_KHR"/>
+         <enum value="0x8269" name="GL_DEBUG_TYPE_PUSH_GROUP" group="DebugType"/>
+@@ -3476,7 +3476,7 @@
+         <enum value="0x8740" name="GL_Z400_BINARY_AMD" comment="NOT an alias. Accidental reuse of GL_DOT3_RGB_EXT"/>
+         <enum value="0x8741" name="GL_DOT3_RGBA_EXT"/>
+         <enum value="0x8741" name="GL_PROGRAM_BINARY_LENGTH_OES" comment="NOT an alias. Accidental reuse of GL_DOT3_RGBA_EXT"/>
+-        <enum value="0x8741" name="GL_PROGRAM_BINARY_LENGTH" group="ProgramPropertyARB"/>
++        <enum value="0x8741" name="GL_PROGRAM_BINARY_LENGTH" group="ProgramPropertyARB" value_type="int"/>
+         <enum value="0x8742" name="GL_MIRROR_CLAMP_ATI" group="TextureWrapMode"/>
+         <enum value="0x8742" name="GL_MIRROR_CLAMP_EXT" group="TextureWrapMode"/>
+         <enum value="0x8743" name="GL_MIRROR_CLAMP_TO_EDGE" group="TextureWrapMode"/>
+@@ -4177,13 +4177,13 @@
+         <enum value="0x8914" name="GL_SAMPLES_PASSED" group="QueryTarget"/>
+         <enum value="0x8914" name="GL_SAMPLES_PASSED_ARB"/>
+             <unused start="0x8915" vendor="NV"/>
+-        <enum value="0x8916" name="GL_GEOMETRY_VERTICES_OUT" group="ProgramPropertyARB"/>
++        <enum value="0x8916" name="GL_GEOMETRY_VERTICES_OUT" group="ProgramPropertyARB" value_type="int"/>
+         <enum value="0x8916" name="GL_GEOMETRY_LINKED_VERTICES_OUT_EXT"/>
+         <enum value="0x8916" name="GL_GEOMETRY_LINKED_VERTICES_OUT_OES"/>
+-        <enum value="0x8917" name="GL_GEOMETRY_INPUT_TYPE" group="ProgramPropertyARB"/>
++        <enum value="0x8917" name="GL_GEOMETRY_INPUT_TYPE" group="ProgramPropertyARB" value_type="int"/>
+         <enum value="0x8917" name="GL_GEOMETRY_LINKED_INPUT_TYPE_EXT"/>
+         <enum value="0x8917" name="GL_GEOMETRY_LINKED_INPUT_TYPE_OES"/>
+-        <enum value="0x8918" name="GL_GEOMETRY_OUTPUT_TYPE" group="ProgramPropertyARB"/>
++        <enum value="0x8918" name="GL_GEOMETRY_OUTPUT_TYPE" group="ProgramPropertyARB" value_type="int"/>
+         <enum value="0x8918" name="GL_GEOMETRY_LINKED_OUTPUT_TYPE_EXT"/>
+         <enum value="0x8918" name="GL_GEOMETRY_LINKED_OUTPUT_TYPE_OES"/>
+         <enum value="0x8919" name="GL_SAMPLER_BINDING" group="GetPName"/>
+@@ -4372,8 +4372,8 @@
+         <enum value="0x8A32" name="GL_MAX_COMBINED_GEOMETRY_UNIFORM_COMPONENTS_OES"/>
+         <enum value="0x8A33" name="GL_MAX_COMBINED_FRAGMENT_UNIFORM_COMPONENTS" group="GetPName"/>
+         <enum value="0x8A34" name="GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT" group="GetPName"/>
+-        <enum value="0x8A35" name="GL_ACTIVE_UNIFORM_BLOCK_MAX_NAME_LENGTH" group="ProgramPropertyARB"/>
+-        <enum value="0x8A36" name="GL_ACTIVE_UNIFORM_BLOCKS" group="ProgramPropertyARB"/>
++        <enum value="0x8A35" name="GL_ACTIVE_UNIFORM_BLOCK_MAX_NAME_LENGTH" group="ProgramPropertyARB" value_type="int"/>
++        <enum value="0x8A36" name="GL_ACTIVE_UNIFORM_BLOCKS" group="ProgramPropertyARB" value_type="int"/>
+         <enum value="0x8A37" name="GL_UNIFORM_TYPE" group="UniformPName" value_group="UniformType"/>
+         <enum value="0x8A38" name="GL_UNIFORM_SIZE" group="SubroutineParameterName,UniformPName" value_type="int"/>
+         <enum value="0x8A39" name="GL_UNIFORM_NAME_LENGTH" group="SubroutineParameterName,UniformPName" value_type="int"/>
+@@ -4514,23 +4514,23 @@
+         <enum value="0x8B80" name="GL_OBJECT_DELETE_STATUS_ARB"/>
+         <enum value="0x8B81" name="GL_COMPILE_STATUS" group="ShaderParameterName" value_type="bool"/>
+         <enum value="0x8B81" name="GL_OBJECT_COMPILE_STATUS_ARB"/>
+-        <enum value="0x8B82" name="GL_LINK_STATUS" group="ProgramPropertyARB"/>
++        <enum value="0x8B82" name="GL_LINK_STATUS" group="ProgramPropertyARB" value_type="bool"/>
+         <enum value="0x8B82" name="GL_OBJECT_LINK_STATUS_ARB"/>
+-        <enum value="0x8B83" name="GL_VALIDATE_STATUS" group="ProgramPropertyARB"/>
++        <enum value="0x8B83" name="GL_VALIDATE_STATUS" group="ProgramPropertyARB" value_type="bool"/>
+         <enum value="0x8B83" name="GL_OBJECT_VALIDATE_STATUS_ARB"/>
+         <enum value="0x8B84" name="GL_INFO_LOG_LENGTH" group="ProgramPropertyARB,ShaderParameterName,PipelineParameterName" value_type="int"/>
+         <enum value="0x8B84" name="GL_OBJECT_INFO_LOG_LENGTH_ARB"/>
+-        <enum value="0x8B85" name="GL_ATTACHED_SHADERS" group="ProgramPropertyARB"/>
++        <enum value="0x8B85" name="GL_ATTACHED_SHADERS" group="ProgramPropertyARB" value_type="int"/>
+         <enum value="0x8B85" name="GL_OBJECT_ATTACHED_OBJECTS_ARB"/>
+-        <enum value="0x8B86" name="GL_ACTIVE_UNIFORMS" group="ProgramPropertyARB"/>
++        <enum value="0x8B86" name="GL_ACTIVE_UNIFORMS" group="ProgramPropertyARB" value_type="int"/>
+         <enum value="0x8B86" name="GL_OBJECT_ACTIVE_UNIFORMS_ARB"/>
+-        <enum value="0x8B87" name="GL_ACTIVE_UNIFORM_MAX_LENGTH" group="ProgramPropertyARB"/>
++        <enum value="0x8B87" name="GL_ACTIVE_UNIFORM_MAX_LENGTH" group="ProgramPropertyARB" value_type="int"/>
+         <enum value="0x8B87" name="GL_OBJECT_ACTIVE_UNIFORM_MAX_LENGTH_ARB"/>
+         <enum value="0x8B88" name="GL_SHADER_SOURCE_LENGTH" group="ShaderParameterName" value_type="int"/>
+         <enum value="0x8B88" name="GL_OBJECT_SHADER_SOURCE_LENGTH_ARB"/>
+-        <enum value="0x8B89" name="GL_ACTIVE_ATTRIBUTES" group="ProgramPropertyARB"/>
++        <enum value="0x8B89" name="GL_ACTIVE_ATTRIBUTES" group="ProgramPropertyARB" value_type="int"/>
+         <enum value="0x8B89" name="GL_OBJECT_ACTIVE_ATTRIBUTES_ARB"/>
+-        <enum value="0x8B8A" name="GL_ACTIVE_ATTRIBUTE_MAX_LENGTH" group="ProgramPropertyARB"/>
++        <enum value="0x8B8A" name="GL_ACTIVE_ATTRIBUTE_MAX_LENGTH" group="ProgramPropertyARB" value_type="int"/>
+         <enum value="0x8B8A" name="GL_OBJECT_ACTIVE_ATTRIBUTE_MAX_LENGTH_ARB"/>
+         <enum value="0x8B8B" name="GL_FRAGMENT_SHADER_DERIVATIVE_HINT" group="HintTarget,GetPName"/>
+         <enum value="0x8B8B" name="GL_FRAGMENT_SHADER_DERIVATIVE_HINT_ARB" group="HintTarget"/>
+@@ -4759,7 +4759,7 @@
+         <enum value="0x8C73" name="GL_COMPRESSED_SIGNED_LUMINANCE_ALPHA_LATC2_EXT" group="InternalFormat,SizedInternalFormat"/>
+         <enum value="0x8C74" name="GL_TESS_CONTROL_PROGRAM_PARAMETER_BUFFER_NV"/>
+         <enum value="0x8C75" name="GL_TESS_EVALUATION_PROGRAM_PARAMETER_BUFFER_NV"/>
+-        <enum value="0x8C76" name="GL_TRANSFORM_FEEDBACK_VARYING_MAX_LENGTH" group="ProgramPropertyARB"/>
++        <enum value="0x8C76" name="GL_TRANSFORM_FEEDBACK_VARYING_MAX_LENGTH" group="ProgramPropertyARB" value_type="int"/>
+         <enum value="0x8C76" name="GL_TRANSFORM_FEEDBACK_VARYING_MAX_LENGTH_EXT"/>
+         <enum value="0x8C77" name="GL_BACK_PRIMARY_COLOR_NV"/>
+         <enum value="0x8C78" name="GL_BACK_SECONDARY_COLOR_NV"/>
+@@ -4769,7 +4769,7 @@
+         <enum value="0x8C7C" name="GL_PRIMITIVE_ID_NV"/>
+         <enum value="0x8C7D" name="GL_GENERIC_ATTRIB_NV"/>
+         <enum value="0x8C7E" name="GL_TRANSFORM_FEEDBACK_ATTRIBS_NV"/>
+-        <enum value="0x8C7F" name="GL_TRANSFORM_FEEDBACK_BUFFER_MODE" group="ProgramPropertyARB"/>
++        <enum value="0x8C7F" name="GL_TRANSFORM_FEEDBACK_BUFFER_MODE" group="ProgramPropertyARB" value_type="int"/>
+         <enum value="0x8C7F" name="GL_TRANSFORM_FEEDBACK_BUFFER_MODE_EXT"/>
+         <enum value="0x8C7F" name="GL_TRANSFORM_FEEDBACK_BUFFER_MODE_NV"/>
+         <enum value="0x8C80" name="GL_MAX_TRANSFORM_FEEDBACK_SEPARATE_COMPONENTS"/>
+@@ -4777,7 +4777,7 @@
+         <enum value="0x8C80" name="GL_MAX_TRANSFORM_FEEDBACK_SEPARATE_COMPONENTS_NV"/>
+         <enum value="0x8C81" name="GL_ACTIVE_VARYINGS_NV"/>
+         <enum value="0x8C82" name="GL_ACTIVE_VARYING_MAX_LENGTH_NV"/>
+-        <enum value="0x8C83" name="GL_TRANSFORM_FEEDBACK_VARYINGS" group="ProgramPropertyARB"/>
++        <enum value="0x8C83" name="GL_TRANSFORM_FEEDBACK_VARYINGS" group="ProgramPropertyARB" value_type="int"/>
+         <enum value="0x8C83" name="GL_TRANSFORM_FEEDBACK_VARYINGS_EXT"/>
+         <enum value="0x8C83" name="GL_TRANSFORM_FEEDBACK_VARYINGS_NV"/>
+         <enum value="0x8C84" name="GL_TRANSFORM_FEEDBACK_BUFFER_START" group="TransformFeedbackPName,GetPName"/>
+@@ -6462,7 +6462,7 @@
+         <enum value="0x92D6" name="GL_MAX_FRAGMENT_ATOMIC_COUNTERS" group="GetPName"/>
+         <enum value="0x92D7" name="GL_MAX_COMBINED_ATOMIC_COUNTERS" group="GetPName"/>
+         <enum value="0x92D8" name="GL_MAX_ATOMIC_COUNTER_BUFFER_SIZE" group="GetPName"/>
+-        <enum value="0x92D9" name="GL_ACTIVE_ATOMIC_COUNTER_BUFFERS" group="ProgramPropertyARB"/>
++        <enum value="0x92D9" name="GL_ACTIVE_ATOMIC_COUNTER_BUFFERS" group="ProgramPropertyARB" value_type="int"/>
+         <enum value="0x92DA" name="GL_UNIFORM_ATOMIC_COUNTER_BUFFER_INDEX" group="UniformPName"/>
+         <enum value="0x92DB" name="GL_UNSIGNED_INT_ATOMIC_COUNTER" group="GetPName"/>
+         <enum value="0x92DC" name="GL_MAX_ATOMIC_COUNTER_BUFFER_BINDINGS" group="GetPName"/>
+@@ -15049,7 +15049,7 @@
+             <proto>void <name>glGetProgramiv</name></proto>
+             <param class="program"><ptype>GLuint</ptype> <name>program</name></param>
+             <param group="ProgramPropertyARB"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param len="COMPSIZE(pname)"><ptype>GLint</ptype> *<name>params</name></param>
++            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
+             <glx type="single" opcode="199"/>
+         </command>
+         <command>
