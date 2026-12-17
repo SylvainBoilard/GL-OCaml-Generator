@@ -1,0 +1,47 @@
+--- a/gl.xml
++++ b/gl.xml
+@@ -15254,7 +15254,7 @@
+             <proto>void <name>glGetSamplerParameterfv</name></proto>
+             <param class="sampler"><ptype>GLuint</ptype> <name>sampler</name></param>
+             <param group="SamplerParameterF"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param len="COMPSIZE(pname)"><ptype>GLfloat</ptype> *<name>params</name></param>
++            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLfloat</ptype> *<name>params</name></param>
+         </command>
+         <command>
+             <proto>void <name>glGetSamplerParameteriv</name></proto>
+@@ -15497,7 +15497,7 @@
+             <param group="TextureTarget"><ptype>GLenum</ptype> <name>target</name></param>
+             <param kind="CheckedInt32"><ptype>GLint</ptype> <name>level</name></param>
+             <param group="GetTextureParameter"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param len="COMPSIZE(pname)"><ptype>GLfloat</ptype> *<name>params</name></param>
++            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLfloat</ptype> *<name>params</name></param>
+             <glx type="single" opcode="138"/>
+         </command>
+         <command>
+@@ -15567,7 +15567,7 @@
+             <proto>void <name>glGetTexParameterfv</name></proto>
+             <param group="TextureTarget"><ptype>GLenum</ptype> <name>target</name></param>
+             <param group="GetTextureParameter"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param len="COMPSIZE(pname)"><ptype>GLfloat</ptype> *<name>params</name></param>
++            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLfloat</ptype> *<name>params</name></param>
+             <glx type="single" opcode="136"/>
+         </command>
+         <command>
+@@ -22957,7 +22957,7 @@
+             <proto>void <name>glSamplerParameterf</name></proto>
+             <param class="sampler"><ptype>GLuint</ptype> <name>sampler</name></param>
+             <param group="SamplerParameterF"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param><ptype>GLfloat</ptype> <name>param</name></param>
++            <param value_for="pname"><ptype>GLfloat</ptype> <name>param</name></param>
+         </command>
+         <command>
+             <proto>void <name>glSamplerParameterfv</name></proto>
+@@ -24803,7 +24803,7 @@
+             <proto>void <name>glTexParameterf</name></proto>
+             <param group="TextureTarget"><ptype>GLenum</ptype> <name>target</name></param>
+             <param group="TextureParameterName"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param kind="CheckedFloat32"><ptype>GLfloat</ptype> <name>param</name></param>
++            <param kind="CheckedFloat32" value_for="pname"><ptype>GLfloat</ptype> <name>param</name></param>
+             <glx type="render" opcode="105"/>
+         </command>
+         <command>
