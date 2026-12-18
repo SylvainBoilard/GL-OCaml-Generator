@@ -1,0 +1,36 @@
+--- a/gl.xml
++++ b/gl.xml
+@@ -2807,13 +2807,13 @@
+             <unused start="0x84FB" end="0x84FC" vendor="NV"/>
+         <enum value="0x84FD" name="GL_MAX_TEXTURE_LOD_BIAS" group="GetPName"/>
+         <enum value="0x84FD" name="GL_MAX_TEXTURE_LOD_BIAS_EXT"/>
+-        <enum value="0x84FE" name="GL_TEXTURE_MAX_ANISOTROPY" group="SamplerParameterF,TextureParameterName"/>
++        <enum value="0x84FE" name="GL_TEXTURE_MAX_ANISOTROPY" group="SamplerParameterF,TextureParameterName" value_type="float"/>
+         <enum value="0x84FE" name="GL_TEXTURE_MAX_ANISOTROPY_EXT" alias="GL_TEXTURE_MAX_ANISOTROPY"/>
+         <enum value="0x84FF" name="GL_MAX_TEXTURE_MAX_ANISOTROPY"/>
+         <enum value="0x84FF" name="GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT" alias="GL_MAX_TEXTURE_MAX_ANISOTROPY"/>
+         <enum value="0x8500" name="GL_TEXTURE_FILTER_CONTROL" group="TextureEnvTarget"/>
+         <enum value="0x8500" name="GL_TEXTURE_FILTER_CONTROL_EXT"/>
+-        <enum value="0x8501" name="GL_TEXTURE_LOD_BIAS" group="TextureParameterName,SamplerParameterF,TextureEnvParameter"/>
++        <enum value="0x8501" name="GL_TEXTURE_LOD_BIAS" group="TextureParameterName,SamplerParameterF,TextureEnvParameter" value_type="float"/>
+         <enum value="0x8501" name="GL_TEXTURE_LOD_BIAS_EXT"/>
+         <enum value="0x8502" name="GL_MODELVIEW1_STACK_DEPTH_EXT"/>
+         <enum value="0x8503" name="GL_COMBINE4_NV"/>
+@@ -15254,7 +15254,7 @@
+             <proto>void <name>glGetSamplerParameterfv</name></proto>
+             <param class="sampler"><ptype>GLuint</ptype> <name>sampler</name></param>
+             <param group="SamplerParameterF"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param len="COMPSIZE(pname)"><ptype>GLfloat</ptype> *<name>params</name></param>
++            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLfloat</ptype> *<name>params</name></param>
+         </command>
+         <command>
+             <proto>void <name>glGetSamplerParameteriv</name></proto>
+@@ -22957,7 +22957,7 @@
+             <proto>void <name>glSamplerParameterf</name></proto>
+             <param class="sampler"><ptype>GLuint</ptype> <name>sampler</name></param>
+             <param group="SamplerParameterF"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param><ptype>GLfloat</ptype> <name>param</name></param>
++            <param value_for="pname"><ptype>GLfloat</ptype> <name>param</name></param>
+         </command>
+         <command>
+             <proto>void <name>glSamplerParameterfv</name></proto>

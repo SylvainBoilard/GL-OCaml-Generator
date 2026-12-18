@@ -43,12 +43,12 @@
 -        <enum value="0x8A36" name="GL_ACTIVE_UNIFORM_BLOCKS" group="ProgramPropertyARB"/>
 +        <enum value="0x8A35" name="GL_ACTIVE_UNIFORM_BLOCK_MAX_NAME_LENGTH" group="ProgramPropertyARB" value_type="int"/>
 +        <enum value="0x8A36" name="GL_ACTIVE_UNIFORM_BLOCKS" group="ProgramPropertyARB" value_type="int"/>
-         <enum value="0x8A37" name="GL_UNIFORM_TYPE" group="UniformPName" value_group="UniformType"/>
-         <enum value="0x8A38" name="GL_UNIFORM_SIZE" group="SubroutineParameterName,UniformPName" value_type="int"/>
-         <enum value="0x8A39" name="GL_UNIFORM_NAME_LENGTH" group="SubroutineParameterName,UniformPName" value_type="int"/>
+         <enum value="0x8A37" name="GL_UNIFORM_TYPE" group="UniformPName"/>
+         <enum value="0x8A38" name="GL_UNIFORM_SIZE" group="SubroutineParameterName,UniformPName"/>
+         <enum value="0x8A39" name="GL_UNIFORM_NAME_LENGTH" group="SubroutineParameterName,UniformPName"/>
 @@ -4514,23 +4514,23 @@
          <enum value="0x8B80" name="GL_OBJECT_DELETE_STATUS_ARB"/>
-         <enum value="0x8B81" name="GL_COMPILE_STATUS" group="ShaderParameterName" value_type="bool"/>
+         <enum value="0x8B81" name="GL_COMPILE_STATUS" group="ShaderParameterName"/>
          <enum value="0x8B81" name="GL_OBJECT_COMPILE_STATUS_ARB"/>
 -        <enum value="0x8B82" name="GL_LINK_STATUS" group="ProgramPropertyARB"/>
 +        <enum value="0x8B82" name="GL_LINK_STATUS" group="ProgramPropertyARB" value_type="bool"/>
@@ -56,7 +56,8 @@
 -        <enum value="0x8B83" name="GL_VALIDATE_STATUS" group="ProgramPropertyARB"/>
 +        <enum value="0x8B83" name="GL_VALIDATE_STATUS" group="ProgramPropertyARB" value_type="bool"/>
          <enum value="0x8B83" name="GL_OBJECT_VALIDATE_STATUS_ARB"/>
-         <enum value="0x8B84" name="GL_INFO_LOG_LENGTH" group="ProgramPropertyARB,ShaderParameterName,PipelineParameterName" value_type="int"/>
+-        <enum value="0x8B84" name="GL_INFO_LOG_LENGTH" group="ProgramPropertyARB,ShaderParameterName,PipelineParameterName"/>
++        <enum value="0x8B84" name="GL_INFO_LOG_LENGTH" group="ProgramPropertyARB,ShaderParameterName,PipelineParameterName" value_type="int"/>
          <enum value="0x8B84" name="GL_OBJECT_INFO_LOG_LENGTH_ARB"/>
 -        <enum value="0x8B85" name="GL_ATTACHED_SHADERS" group="ProgramPropertyARB"/>
 +        <enum value="0x8B85" name="GL_ATTACHED_SHADERS" group="ProgramPropertyARB" value_type="int"/>
@@ -67,7 +68,7 @@
 -        <enum value="0x8B87" name="GL_ACTIVE_UNIFORM_MAX_LENGTH" group="ProgramPropertyARB"/>
 +        <enum value="0x8B87" name="GL_ACTIVE_UNIFORM_MAX_LENGTH" group="ProgramPropertyARB" value_type="int"/>
          <enum value="0x8B87" name="GL_OBJECT_ACTIVE_UNIFORM_MAX_LENGTH_ARB"/>
-         <enum value="0x8B88" name="GL_SHADER_SOURCE_LENGTH" group="ShaderParameterName" value_type="int"/>
+         <enum value="0x8B88" name="GL_SHADER_SOURCE_LENGTH" group="ShaderParameterName"/>
          <enum value="0x8B88" name="GL_OBJECT_SHADER_SOURCE_LENGTH_ARB"/>
 -        <enum value="0x8B89" name="GL_ACTIVE_ATTRIBUTES" group="ProgramPropertyARB"/>
 +        <enum value="0x8B89" name="GL_ACTIVE_ATTRIBUTES" group="ProgramPropertyARB" value_type="int"/>

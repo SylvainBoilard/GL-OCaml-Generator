@@ -1,6 +1,6 @@
 --- a/gl.xml
 +++ b/gl.xml
-@@ -6086,11 +6086,11 @@
+@@ -6086,15 +6086,15 @@
          <enum value="0x9110" name="GL_MAX_INTEGER_SAMPLES" group="GetPName"/>
          <enum value="0x9111" name="GL_MAX_SERVER_WAIT_TIMEOUT" group="GetPName"/>
          <enum value="0x9111" name="GL_MAX_SERVER_WAIT_TIMEOUT_APPLE"/>
@@ -13,8 +13,14 @@
 -        <enum value="0x9114" name="GL_SYNC_STATUS" group="SyncParameterName"/>
 +        <enum value="0x9114" name="GL_SYNC_STATUS" group="SyncParameterName" value_group="SyncStatus"/>
          <enum value="0x9114" name="GL_SYNC_STATUS_APPLE"/>
-         <enum value="0x9115" name="GL_SYNC_FLAGS" group="SyncParameterName"/>
+-        <enum value="0x9115" name="GL_SYNC_FLAGS" group="SyncParameterName"/>
++        <enum value="0x9115" name="GL_SYNC_FLAGS" group="SyncParameterName" value_type="int"/>
          <enum value="0x9115" name="GL_SYNC_FLAGS_APPLE"/>
+-        <enum value="0x9116" name="GL_SYNC_FENCE" group="SyncParameterName"/>
++        <enum value="0x9116" name="GL_SYNC_FENCE" group="SyncParameterName" value_type="int"/>
+         <enum value="0x9116" name="GL_SYNC_FENCE_APPLE"/>
+         <enum value="0x9117" name="GL_SYNC_GPU_COMMANDS_COMPLETE" group="SyncCondition"/>
+         <enum value="0x9117" name="GL_SYNC_GPU_COMMANDS_COMPLETE_APPLE"/>
 @@ -15389,7 +15389,7 @@
              <param group="SyncParameterName"><ptype>GLenum</ptype> <name>pname</name></param>
              <param><ptype>GLsizei</ptype> <name>count</name></param>

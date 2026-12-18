@@ -1,6 +1,6 @@
 --- a/gl.xml
 +++ b/gl.xml
-@@ -4852,7 +4852,7 @@
+@@ -4906,7 +4906,7 @@
          <enum value="0x8CD7" name="GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT_OES"/>
              <unused start="0x8CD8" vendor="ARB" comment="Removed 2005/09/26 in revision #117 of the FBO extension spec"/>
              <!-- <enum value="0x8CD8" name="GL_FRAMEBUFFER_INCOMPLETE_DUPLICATE_ATTACHMENT_EXT"/> -->

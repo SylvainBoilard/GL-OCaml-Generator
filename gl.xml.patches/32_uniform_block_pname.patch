@@ -12,9 +12,9 @@
          <enum value="0x84F3" name="GL_FENCE_STATUS_NV" group="FenceParameterNameNV"/>
          <enum value="0x84F4" name="GL_FENCE_CONDITION_NV" group="FenceParameterNameNV"/>
 @@ -4382,14 +4382,14 @@
-         <enum value="0x8A3C" name="GL_UNIFORM_ARRAY_STRIDE" group="UniformPName" value_type="int"/>
-         <enum value="0x8A3D" name="GL_UNIFORM_MATRIX_STRIDE" group="UniformPName" value_type="int"/>
-         <enum value="0x8A3E" name="GL_UNIFORM_IS_ROW_MAJOR" group="UniformPName" value_type="bool"/>
+         <enum value="0x8A3C" name="GL_UNIFORM_ARRAY_STRIDE" group="UniformPName"/>
+         <enum value="0x8A3D" name="GL_UNIFORM_MATRIX_STRIDE" group="UniformPName"/>
+         <enum value="0x8A3E" name="GL_UNIFORM_IS_ROW_MAJOR" group="UniformPName"/>
 -        <enum value="0x8A3F" name="GL_UNIFORM_BLOCK_BINDING" group="UniformBlockPName"/>
 -        <enum value="0x8A40" name="GL_UNIFORM_BLOCK_DATA_SIZE" group="UniformBlockPName"/>
 -        <enum value="0x8A41" name="GL_UNIFORM_BLOCK_NAME_LENGTH" group="UniformBlockPName"/>

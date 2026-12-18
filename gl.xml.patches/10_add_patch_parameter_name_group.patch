@@ -1,0 +1,56 @@
+--- a/gl.xml
++++ b/gl.xml
+@@ -5363,10 +5363,10 @@
+         <enum value="0x8E4B" name="GL_COMPATIBLE_SUBROUTINES" group="ProgramResourceProperty,SubroutineParameterName"/>
+         <enum value="0x8E4C" name="GL_QUADS_FOLLOW_PROVOKING_VERTEX_CONVENTION"/>
+         <enum value="0x8E4C" name="GL_QUADS_FOLLOW_PROVOKING_VERTEX_CONVENTION_EXT"/>
+-        <enum value="0x8E4D" name="GL_FIRST_VERTEX_CONVENTION" group="VertexProvokingMode"/>
++        <enum value="0x8E4D" name="GL_FIRST_VERTEX_CONVENTION" group="PatchParameterName,VertexProvokingMode"/>
+         <enum value="0x8E4D" name="GL_FIRST_VERTEX_CONVENTION_EXT"/>
+         <enum value="0x8E4D" name="GL_FIRST_VERTEX_CONVENTION_OES"/>
+-        <enum value="0x8E4E" name="GL_LAST_VERTEX_CONVENTION" group="VertexProvokingMode"/>
++        <enum value="0x8E4E" name="GL_LAST_VERTEX_CONVENTION" group="PatchParameterName,VertexProvokingMode"/>
+         <enum value="0x8E4E" name="GL_LAST_VERTEX_CONVENTION_EXT"/>
+         <enum value="0x8E4E" name="GL_LAST_VERTEX_CONVENTION_OES"/>
+         <enum value="0x8E4F" name="GL_PROVOKING_VERTEX" group="GetPName"/>
+@@ -5447,31 +5447,31 @@
+         <enum value="0x8E73" name="GL_PATCH_DEFAULT_INNER_LEVEL_EXT"/>
+         <enum value="0x8E74" name="GL_PATCH_DEFAULT_OUTER_LEVEL" group="PatchParameterName"/>
+         <enum value="0x8E74" name="GL_PATCH_DEFAULT_OUTER_LEVEL_EXT"/>
+-        <enum value="0x8E75" name="GL_TESS_CONTROL_OUTPUT_VERTICES"/>
++        <enum value="0x8E75" name="GL_TESS_CONTROL_OUTPUT_VERTICES" group="PatchParameterName"/>
+         <enum value="0x8E75" name="GL_TESS_CONTROL_OUTPUT_VERTICES_EXT"/>
+         <enum value="0x8E75" name="GL_TESS_CONTROL_OUTPUT_VERTICES_OES"/>
+-        <enum value="0x8E76" name="GL_TESS_GEN_MODE"/>
++        <enum value="0x8E76" name="GL_TESS_GEN_MODE" group="PatchParameterName"/>
+         <enum value="0x8E76" name="GL_TESS_GEN_MODE_EXT"/>
+         <enum value="0x8E76" name="GL_TESS_GEN_MODE_OES"/>
+-        <enum value="0x8E77" name="GL_TESS_GEN_SPACING"/>
++        <enum value="0x8E77" name="GL_TESS_GEN_SPACING" group="PatchParameterName"/>
+         <enum value="0x8E77" name="GL_TESS_GEN_SPACING_EXT"/>
+         <enum value="0x8E77" name="GL_TESS_GEN_SPACING_OES"/>
+-        <enum value="0x8E78" name="GL_TESS_GEN_VERTEX_ORDER"/>
++        <enum value="0x8E78" name="GL_TESS_GEN_VERTEX_ORDER" group="PatchParameterName"/>
+         <enum value="0x8E78" name="GL_TESS_GEN_VERTEX_ORDER_EXT"/>
+         <enum value="0x8E78" name="GL_TESS_GEN_VERTEX_ORDER_OES"/>
+-        <enum value="0x8E79" name="GL_TESS_GEN_POINT_MODE"/>
++        <enum value="0x8E79" name="GL_TESS_GEN_POINT_MODE" group="PatchParameterName"/>
+         <enum value="0x8E79" name="GL_TESS_GEN_POINT_MODE_EXT"/>
+         <enum value="0x8E79" name="GL_TESS_GEN_POINT_MODE_OES"/>
+-        <enum value="0x8E7A" name="GL_ISOLINES"/>
++        <enum value="0x8E7A" name="GL_ISOLINES" group="PatchParameterName"/>
+         <enum value="0x8E7A" name="GL_ISOLINES_EXT"/>
+         <enum value="0x8E7A" name="GL_ISOLINES_OES"/>
+-        <enum value="0x8E7B" name="GL_FRACTIONAL_ODD"/>
++        <enum value="0x8E7B" name="GL_FRACTIONAL_ODD" group="PatchParameterName"/>
+         <enum value="0x8E7B" name="GL_FRACTIONAL_ODD_EXT"/>
+         <enum value="0x8E7B" name="GL_FRACTIONAL_ODD_OES"/>
+-        <enum value="0x8E7C" name="GL_FRACTIONAL_EVEN"/>
++        <enum value="0x8E7C" name="GL_FRACTIONAL_EVEN" group="PatchParameterName"/>
+         <enum value="0x8E7C" name="GL_FRACTIONAL_EVEN_EXT"/>
+         <enum value="0x8E7C" name="GL_FRACTIONAL_EVEN_OES"/>
+-        <enum value="0x8E7D" name="GL_MAX_PATCH_VERTICES"/>
++        <enum value="0x8E7D" name="GL_MAX_PATCH_VERTICES" group="PatchParameterName"/>
+         <enum value="0x8E7D" name="GL_MAX_PATCH_VERTICES_EXT"/>
+         <enum value="0x8E7D" name="GL_MAX_PATCH_VERTICES_OES"/>
+         <enum value="0x8E7E" name="GL_MAX_TESS_GEN_LEVEL" group="GetPName"/>

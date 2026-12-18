@@ -1,0 +1,13 @@
+--- a/gl.xml
++++ b/gl.xml
+@@ -6003,8 +6003,8 @@
+         <enum value="0x90BF" name="GL_PATH_COVER_DEPTH_FUNC_NV"/>
+             <unused start="0x90C0" end="0x90C6" vendor="NV"/>
+         <enum value="0x90C7" name="GL_IMAGE_FORMAT_COMPATIBILITY_TYPE" group="InternalFormatPName"/>
+-        <enum value="0x90C8" name="GL_IMAGE_FORMAT_COMPATIBILITY_BY_SIZE"/>
+-        <enum value="0x90C9" name="GL_IMAGE_FORMAT_COMPATIBILITY_BY_CLASS"/>
++        <enum value="0x90C8" name="GL_IMAGE_FORMAT_COMPATIBILITY_BY_SIZE" group="InternalFormatPName"/>
++        <enum value="0x90C9" name="GL_IMAGE_FORMAT_COMPATIBILITY_BY_CLASS" group="InternalFormatPName"/>
+         <enum value="0x90CA" name="GL_MAX_VERTEX_IMAGE_UNIFORMS" group="GetPName"/>
+         <enum value="0x90CB" name="GL_MAX_TESS_CONTROL_IMAGE_UNIFORMS" group="GetPName"/>
+         <enum value="0x90CB" name="GL_MAX_TESS_CONTROL_IMAGE_UNIFORMS_EXT"/>

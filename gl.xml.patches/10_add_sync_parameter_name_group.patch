@@ -1,0 +1,11 @@
+--- a/gl.xml
++++ b/gl.xml
+@@ -6094,7 +6094,7 @@
+         <enum value="0x9114" name="GL_SYNC_STATUS_APPLE"/>
+         <enum value="0x9115" name="GL_SYNC_FLAGS" group="SyncParameterName"/>
+         <enum value="0x9115" name="GL_SYNC_FLAGS_APPLE"/>
+-        <enum value="0x9116" name="GL_SYNC_FENCE"/>
++        <enum value="0x9116" name="GL_SYNC_FENCE" group="SyncParameterName"/>
+         <enum value="0x9116" name="GL_SYNC_FENCE_APPLE"/>
+         <enum value="0x9117" name="GL_SYNC_GPU_COMMANDS_COMPLETE" group="SyncCondition"/>
+         <enum value="0x9117" name="GL_SYNC_GPU_COMMANDS_COMPLETE_APPLE"/>

@@ -1,14 +1,5 @@
 --- a/gl.xml
 +++ b/gl.xml
-@@ -1426,7 +1426,7 @@
-         <enum value="0x8070" name="GL_PROXY_TEXTURE_3D_EXT" group="TextureTarget"/>
-         <enum value="0x8071" name="GL_TEXTURE_DEPTH"/>
-         <enum value="0x8071" name="GL_TEXTURE_DEPTH_EXT" group="TextureParameterName,GetTextureParameter"/>
--        <enum value="0x8072" name="GL_TEXTURE_WRAP_R" group="SamplerParameterI,TextureParameterName"/>
-+        <enum value="0x8072" name="GL_TEXTURE_WRAP_R" group="SamplerParameterI,TextureParameterName" value_group="TextureWrapMode"/>
-         <enum value="0x8072" name="GL_TEXTURE_WRAP_R_EXT" group="TextureParameterName,GetTextureParameter"/>
-         <enum value="0x8072" name="GL_TEXTURE_WRAP_R_OES" group="TextureParameterName"/>
-         <enum value="0x8073" name="GL_MAX_3D_TEXTURE_SIZE" group="GetPName"/>
 @@ -3876,10 +3876,10 @@
          <enum value="0x884A" name="GL_TEXTURE_DEPTH_SIZE_ARB"/>
          <enum value="0x884B" name="GL_DEPTH_TEXTURE_MODE"/>
@@ -26,8 +17,8 @@
              <proto>void <name>glGetSamplerParameterIiv</name></proto>
              <param class="sampler"><ptype>GLuint</ptype> <name>sampler</name></param>
              <param group="SamplerParameterI"><ptype>GLenum</ptype> <name>pname</name></param>
--            <param len="COMPSIZE(pname)"><ptype>GLint</ptype> *<name>params</name></param>
-+            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
+-            <param len="1"><ptype>GLint</ptype> *<name>params</name></param>
++            <param len="1" value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
          </command>
          <command>
              <proto>void <name>glGetSamplerParameterIivEXT</name></proto>
@@ -35,8 +26,8 @@
              <proto>void <name>glGetSamplerParameterIuiv</name></proto>
              <param class="sampler"><ptype>GLuint</ptype> <name>sampler</name></param>
              <param group="SamplerParameterI"><ptype>GLenum</ptype> <name>pname</name></param>
--            <param len="COMPSIZE(pname)"><ptype>GLuint</ptype> *<name>params</name></param>
-+            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLuint</ptype> *<name>params</name></param>
+-            <param len="1"><ptype>GLuint</ptype> *<name>params</name></param>
++            <param len="1" value_for="pname"><ptype>GLuint</ptype> *<name>params</name></param>
          </command>
          <command>
              <proto>void <name>glGetSamplerParameterIuivEXT</name></proto>
@@ -44,8 +35,8 @@
              <proto>void <name>glGetSamplerParameteriv</name></proto>
              <param class="sampler"><ptype>GLuint</ptype> <name>sampler</name></param>
              <param group="SamplerParameterI"><ptype>GLenum</ptype> <name>pname</name></param>
--            <param len="COMPSIZE(pname)"><ptype>GLint</ptype> *<name>params</name></param>
-+            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
+-            <param len="1"><ptype>GLint</ptype> *<name>params</name></param>
++            <param len="1" value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
          </command>
          <command>
              <proto>void <name>glGetSemaphoreParameterivNV</name></proto>

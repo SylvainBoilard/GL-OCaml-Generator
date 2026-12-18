@@ -1,6 +1,6 @@
 --- a/gl.xml
 +++ b/gl.xml
-@@ -14607,7 +14607,7 @@
+@@ -14831,7 +14831,7 @@
              <param class="program"><ptype>GLuint</ptype> <name>program</name></param>
              <param><ptype>GLsizei</ptype> <name>bufSize</name></param>
              <param len="1"><ptype>GLsizei</ptype> *<name>length</name></param>
@@ -9,7 +9,7 @@
              <param len="bufSize">void *<name>binary</name></param>
          </command>
          <command>
-@@ -14615,7 +14615,7 @@
+@@ -14839,7 +14839,7 @@
              <param class="program"><ptype>GLuint</ptype> <name>program</name></param>
              <param><ptype>GLsizei</ptype> <name>bufSize</name></param>
              <param len="1"><ptype>GLsizei</ptype> *<name>length</name></param>
@@ -18,7 +18,7 @@
              <param len="bufSize">void *<name>binary</name></param>
              <alias name="glGetProgramBinary"/>
          </command>
-@@ -20409,14 +20409,14 @@
+@@ -20659,14 +20659,14 @@
          <command>
              <proto>void <name>glProgramBinary</name></proto>
              <param class="program"><ptype>GLuint</ptype> <name>program</name></param>

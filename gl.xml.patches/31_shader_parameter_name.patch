@@ -19,14 +19,23 @@
 -        <enum value="0x8B81" name="GL_COMPILE_STATUS" group="ShaderParameterName"/>
 +        <enum value="0x8B81" name="GL_COMPILE_STATUS" group="ShaderParameterName" value_type="bool"/>
          <enum value="0x8B81" name="GL_OBJECT_COMPILE_STATUS_ARB"/>
-         <enum value="0x8B82" name="GL_LINK_STATUS" group="ProgramPropertyARB"/>
+         <enum value="0x8B82" name="GL_LINK_STATUS" group="ProgramPropertyARB" value_type="bool"/>
          <enum value="0x8B82" name="GL_OBJECT_LINK_STATUS_ARB"/>
+@@ -4526,7 +4526,7 @@
+         <enum value="0x8B86" name="GL_OBJECT_ACTIVE_UNIFORMS_ARB"/>
+         <enum value="0x8B87" name="GL_ACTIVE_UNIFORM_MAX_LENGTH" group="ProgramPropertyARB" value_type="int"/>
+         <enum value="0x8B87" name="GL_OBJECT_ACTIVE_UNIFORM_MAX_LENGTH_ARB"/>
+-        <enum value="0x8B88" name="GL_SHADER_SOURCE_LENGTH" group="ShaderParameterName"/>
++        <enum value="0x8B88" name="GL_SHADER_SOURCE_LENGTH" group="ShaderParameterName" value_type="int"/>
+         <enum value="0x8B88" name="GL_OBJECT_SHADER_SOURCE_LENGTH_ARB"/>
+         <enum value="0x8B89" name="GL_ACTIVE_ATTRIBUTES" group="ProgramPropertyARB" value_type="int"/>
+         <enum value="0x8B89" name="GL_OBJECT_ACTIVE_ATTRIBUTES_ARB"/>
 @@ -15329,7 +15329,7 @@
              <proto>void <name>glGetShaderiv</name></proto>
              <param class="shader"><ptype>GLuint</ptype> <name>shader</name></param>
              <param group="ShaderParameterName"><ptype>GLenum</ptype> <name>pname</name></param>
--            <param len="COMPSIZE(pname)"><ptype>GLint</ptype> *<name>params</name></param>
-+            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
+-            <param len="1"><ptype>GLint</ptype> *<name>params</name></param>
++            <param len="1" value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
              <glx type="single" opcode="198"/>
          </command>
          <command>

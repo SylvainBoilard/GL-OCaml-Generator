@@ -63,15 +63,6 @@
          <enum value="0x8263" name="GL_MAX_COMPUTE_UNIFORM_COMPONENTS" group="GetPName"/>
          <enum value="0x8264" name="GL_MAX_COMPUTE_ATOMIC_COUNTER_BUFFERS" group="GetPName"/>
          <enum value="0x8265" name="GL_MAX_COMPUTE_ATOMIC_COUNTERS" group="GetPName"/>
-@@ -2271,7 +2271,7 @@
-         <enum value="0x82DE" name="GL_TEXTURE_VIEW_NUM_LAYERS"/>
-         <enum value="0x82DE" name="GL_TEXTURE_VIEW_NUM_LAYERS_EXT"/>
-         <enum value="0x82DE" name="GL_TEXTURE_VIEW_NUM_LAYERS_OES"/>
--        <enum value="0x82DF" name="GL_TEXTURE_IMMUTABLE_LEVELS"/>
-+        <enum value="0x82DF" name="GL_TEXTURE_IMMUTABLE_LEVELS" group="GetTextureParameter"/>
-         <enum value="0x82E0" name="GL_BUFFER" group="ObjectIdentifier"/>
-         <enum value="0x82E0" name="GL_BUFFER_KHR"/>
-         <enum value="0x82E1" name="GL_SHADER" group="ObjectIdentifier"/>
 @@ -2282,7 +2282,7 @@
          <enum value="0x82E3" name="GL_QUERY_KHR"/>
          <enum value="0x82E4" name="GL_PROGRAM_PIPELINE" group="ObjectIdentifier"/>
@@ -81,15 +72,105 @@
          <enum value="0x82E6" name="GL_SAMPLER" group="ObjectIdentifier"/>
          <enum value="0x82E6" name="GL_SAMPLER_KHR"/>
          <enum value="0x82E7" name="GL_DISPLAY_LIST"/>
-@@ -3872,7 +3872,7 @@
-         <enum value="0x8848" name="GL_MATRIX_INDEX_ARRAY_STRIDE_OES"/>
-         <enum value="0x8849" name="GL_MATRIX_INDEX_ARRAY_POINTER_ARB"/>
-         <enum value="0x8849" name="GL_MATRIX_INDEX_ARRAY_POINTER_OES"/>
--        <enum value="0x884A" name="GL_TEXTURE_DEPTH_SIZE"/>
-+        <enum value="0x884A" name="GL_TEXTURE_DEPTH_SIZE" group="GetTextureParameter"/>
-         <enum value="0x884A" name="GL_TEXTURE_DEPTH_SIZE_ARB"/>
-         <enum value="0x884B" name="GL_DEPTH_TEXTURE_MODE"/>
-         <enum value="0x884B" name="GL_DEPTH_TEXTURE_MODE_ARB"/>
+@@ -3762,82 +3762,82 @@
+         <enum value="0x8824" name="GL_MAX_DRAW_BUFFERS_ATI"/>
+         <enum value="0x8824" name="GL_MAX_DRAW_BUFFERS_EXT"/>
+         <enum value="0x8824" name="GL_MAX_DRAW_BUFFERS_NV"/>
+-        <enum value="0x8825" name="GL_DRAW_BUFFER0"/>
++        <enum value="0x8825" name="GL_DRAW_BUFFER0" group="GetPName"/>
+         <enum value="0x8825" name="GL_DRAW_BUFFER0_ARB"/>
+         <enum value="0x8825" name="GL_DRAW_BUFFER0_ATI"/>
+         <enum value="0x8825" name="GL_DRAW_BUFFER0_EXT"/>
+         <enum value="0x8825" name="GL_DRAW_BUFFER0_NV"/>
+-        <enum value="0x8826" name="GL_DRAW_BUFFER1"/>
++        <enum value="0x8826" name="GL_DRAW_BUFFER1" group="GetPName"/>
+         <enum value="0x8826" name="GL_DRAW_BUFFER1_ARB"/>
+         <enum value="0x8826" name="GL_DRAW_BUFFER1_ATI"/>
+         <enum value="0x8826" name="GL_DRAW_BUFFER1_EXT"/>
+         <enum value="0x8826" name="GL_DRAW_BUFFER1_NV"/>
+-        <enum value="0x8827" name="GL_DRAW_BUFFER2"/>
++        <enum value="0x8827" name="GL_DRAW_BUFFER2" group="GetPName"/>
+         <enum value="0x8827" name="GL_DRAW_BUFFER2_ARB"/>
+         <enum value="0x8827" name="GL_DRAW_BUFFER2_ATI"/>
+         <enum value="0x8827" name="GL_DRAW_BUFFER2_EXT"/>
+         <enum value="0x8827" name="GL_DRAW_BUFFER2_NV"/>
+-        <enum value="0x8828" name="GL_DRAW_BUFFER3"/>
++        <enum value="0x8828" name="GL_DRAW_BUFFER3" group="GetPName"/>
+         <enum value="0x8828" name="GL_DRAW_BUFFER3_ARB"/>
+         <enum value="0x8828" name="GL_DRAW_BUFFER3_ATI"/>
+         <enum value="0x8828" name="GL_DRAW_BUFFER3_EXT"/>
+         <enum value="0x8828" name="GL_DRAW_BUFFER3_NV"/>
+-        <enum value="0x8829" name="GL_DRAW_BUFFER4"/>
++        <enum value="0x8829" name="GL_DRAW_BUFFER4" group="GetPName"/>
+         <enum value="0x8829" name="GL_DRAW_BUFFER4_ARB"/>
+         <enum value="0x8829" name="GL_DRAW_BUFFER4_ATI"/>
+         <enum value="0x8829" name="GL_DRAW_BUFFER4_EXT"/>
+         <enum value="0x8829" name="GL_DRAW_BUFFER4_NV"/>
+-        <enum value="0x882A" name="GL_DRAW_BUFFER5"/>
++        <enum value="0x882A" name="GL_DRAW_BUFFER5" group="GetPName"/>
+         <enum value="0x882A" name="GL_DRAW_BUFFER5_ARB"/>
+         <enum value="0x882A" name="GL_DRAW_BUFFER5_ATI"/>
+         <enum value="0x882A" name="GL_DRAW_BUFFER5_EXT"/>
+         <enum value="0x882A" name="GL_DRAW_BUFFER5_NV"/>
+-        <enum value="0x882B" name="GL_DRAW_BUFFER6"/>
++        <enum value="0x882B" name="GL_DRAW_BUFFER6" group="GetPName"/>
+         <enum value="0x882B" name="GL_DRAW_BUFFER6_ARB"/>
+         <enum value="0x882B" name="GL_DRAW_BUFFER6_ATI"/>
+         <enum value="0x882B" name="GL_DRAW_BUFFER6_EXT"/>
+         <enum value="0x882B" name="GL_DRAW_BUFFER6_NV"/>
+-        <enum value="0x882C" name="GL_DRAW_BUFFER7"/>
++        <enum value="0x882C" name="GL_DRAW_BUFFER7" group="GetPName"/>
+         <enum value="0x882C" name="GL_DRAW_BUFFER7_ARB"/>
+         <enum value="0x882C" name="GL_DRAW_BUFFER7_ATI"/>
+         <enum value="0x882C" name="GL_DRAW_BUFFER7_EXT"/>
+         <enum value="0x882C" name="GL_DRAW_BUFFER7_NV"/>
+-        <enum value="0x882D" name="GL_DRAW_BUFFER8"/>
++        <enum value="0x882D" name="GL_DRAW_BUFFER8" group="GetPName"/>
+         <enum value="0x882D" name="GL_DRAW_BUFFER8_ARB"/>
+         <enum value="0x882D" name="GL_DRAW_BUFFER8_ATI"/>
+         <enum value="0x882D" name="GL_DRAW_BUFFER8_EXT"/>
+         <enum value="0x882D" name="GL_DRAW_BUFFER8_NV"/>
+-        <enum value="0x882E" name="GL_DRAW_BUFFER9"/>
++        <enum value="0x882E" name="GL_DRAW_BUFFER9" group="GetPName"/>
+         <enum value="0x882E" name="GL_DRAW_BUFFER9_ARB"/>
+         <enum value="0x882E" name="GL_DRAW_BUFFER9_ATI"/>
+         <enum value="0x882E" name="GL_DRAW_BUFFER9_EXT"/>
+         <enum value="0x882E" name="GL_DRAW_BUFFER9_NV"/>
+-        <enum value="0x882F" name="GL_DRAW_BUFFER10"/>
++        <enum value="0x882F" name="GL_DRAW_BUFFER10" group="GetPName"/>
+         <enum value="0x882F" name="GL_DRAW_BUFFER10_ARB"/>
+         <enum value="0x882F" name="GL_DRAW_BUFFER10_ATI"/>
+         <enum value="0x882F" name="GL_DRAW_BUFFER10_EXT"/>
+         <enum value="0x882F" name="GL_DRAW_BUFFER10_NV"/>
+-        <enum value="0x8830" name="GL_DRAW_BUFFER11"/>
++        <enum value="0x8830" name="GL_DRAW_BUFFER11" group="GetPName"/>
+         <enum value="0x8830" name="GL_DRAW_BUFFER11_ARB"/>
+         <enum value="0x8830" name="GL_DRAW_BUFFER11_ATI"/>
+         <enum value="0x8830" name="GL_DRAW_BUFFER11_EXT"/>
+         <enum value="0x8830" name="GL_DRAW_BUFFER11_NV"/>
+-        <enum value="0x8831" name="GL_DRAW_BUFFER12"/>
++        <enum value="0x8831" name="GL_DRAW_BUFFER12" group="GetPName"/>
+         <enum value="0x8831" name="GL_DRAW_BUFFER12_ARB"/>
+         <enum value="0x8831" name="GL_DRAW_BUFFER12_ATI"/>
+         <enum value="0x8831" name="GL_DRAW_BUFFER12_EXT"/>
+         <enum value="0x8831" name="GL_DRAW_BUFFER12_NV"/>
+-        <enum value="0x8832" name="GL_DRAW_BUFFER13"/>
++        <enum value="0x8832" name="GL_DRAW_BUFFER13" group="GetPName"/>
+         <enum value="0x8832" name="GL_DRAW_BUFFER13_ARB"/>
+         <enum value="0x8832" name="GL_DRAW_BUFFER13_ATI"/>
+         <enum value="0x8832" name="GL_DRAW_BUFFER13_EXT"/>
+         <enum value="0x8832" name="GL_DRAW_BUFFER13_NV"/>
+-        <enum value="0x8833" name="GL_DRAW_BUFFER14"/>
++        <enum value="0x8833" name="GL_DRAW_BUFFER14" group="GetPName"/>
+         <enum value="0x8833" name="GL_DRAW_BUFFER14_ARB"/>
+         <enum value="0x8833" name="GL_DRAW_BUFFER14_ATI"/>
+         <enum value="0x8833" name="GL_DRAW_BUFFER14_EXT"/>
+         <enum value="0x8833" name="GL_DRAW_BUFFER14_NV"/>
+-        <enum value="0x8834" name="GL_DRAW_BUFFER15"/>
++        <enum value="0x8834" name="GL_DRAW_BUFFER15" group="GetPName"/>
+         <enum value="0x8834" name="GL_DRAW_BUFFER15_ARB"/>
+         <enum value="0x8834" name="GL_DRAW_BUFFER15_ATI"/>
+         <enum value="0x8834" name="GL_DRAW_BUFFER15_EXT"/>
 @@ -3939,10 +3939,10 @@
          <enum value="0x886A" name="GL_VERTEX_ATTRIB_ARRAY_NORMALIZED" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName"/>
          <enum value="0x886A" name="GL_VERTEX_ATTRIB_ARRAY_NORMALIZED_ARB"/>
@@ -112,40 +193,6 @@
          <enum value="0x887F" name="GL_GEOMETRY_SHADER_INVOCATIONS_EXT"/>
          <enum value="0x887F" name="GL_GEOMETRY_SHADER_INVOCATIONS_OES"/>
          <enum value="0x8880" name="GL_FLOAT_R_NV"/>
-@@ -4133,7 +4133,7 @@
-         <enum value="0x88F0" name="GL_DEPTH24_STENCIL8" group="InternalFormat,SizedInternalFormat"/>
-         <enum value="0x88F0" name="GL_DEPTH24_STENCIL8_EXT" group="InternalFormat,SizedInternalFormat"/>
-         <enum value="0x88F0" name="GL_DEPTH24_STENCIL8_OES" group="InternalFormat,SizedInternalFormat"/>
--        <enum value="0x88F1" name="GL_TEXTURE_STENCIL_SIZE"/>
-+        <enum value="0x88F1" name="GL_TEXTURE_STENCIL_SIZE" group="GetTextureParameter"/>
-         <enum value="0x88F1" name="GL_TEXTURE_STENCIL_SIZE_EXT"/>
-         <enum value="0x88F2" name="GL_STENCIL_TAG_BITS_EXT"/>
-         <enum value="0x88F3" name="GL_STENCIL_CLEAR_TAG_VALUE_EXT"/>
-@@ -4632,19 +4632,19 @@
-     </enums>
- 
-     <enums namespace="GL" start="0x8C10" end="0x8C8F" vendor="NV" comment="For Pat Brown">
--        <enum value="0x8C10" name="GL_TEXTURE_RED_TYPE"/>
-+        <enum value="0x8C10" name="GL_TEXTURE_RED_TYPE" group="GetTextureParameter"/>
-         <enum value="0x8C10" name="GL_TEXTURE_RED_TYPE_ARB"/>
--        <enum value="0x8C11" name="GL_TEXTURE_GREEN_TYPE"/>
-+        <enum value="0x8C11" name="GL_TEXTURE_GREEN_TYPE" group="GetTextureParameter"/>
-         <enum value="0x8C11" name="GL_TEXTURE_GREEN_TYPE_ARB"/>
--        <enum value="0x8C12" name="GL_TEXTURE_BLUE_TYPE"/>
-+        <enum value="0x8C12" name="GL_TEXTURE_BLUE_TYPE" group="GetTextureParameter"/>
-         <enum value="0x8C12" name="GL_TEXTURE_BLUE_TYPE_ARB"/>
--        <enum value="0x8C13" name="GL_TEXTURE_ALPHA_TYPE"/>
-+        <enum value="0x8C13" name="GL_TEXTURE_ALPHA_TYPE" group="GetTextureParameter"/>
-         <enum value="0x8C13" name="GL_TEXTURE_ALPHA_TYPE_ARB"/>
-         <enum value="0x8C14" name="GL_TEXTURE_LUMINANCE_TYPE"/>
-         <enum value="0x8C14" name="GL_TEXTURE_LUMINANCE_TYPE_ARB"/>
-         <enum value="0x8C15" name="GL_TEXTURE_INTENSITY_TYPE"/>
-         <enum value="0x8C15" name="GL_TEXTURE_INTENSITY_TYPE_ARB"/>
--        <enum value="0x8C16" name="GL_TEXTURE_DEPTH_TYPE"/>
-+        <enum value="0x8C16" name="GL_TEXTURE_DEPTH_TYPE" group="GetTextureParameter"/>
-         <enum value="0x8C16" name="GL_TEXTURE_DEPTH_TYPE_ARB"/>
-         <enum value="0x8C17" name="GL_UNSIGNED_NORMALIZED"/>
-         <enum value="0x8C17" name="GL_UNSIGNED_NORMALIZED_ARB"/>
 @@ -4684,7 +4684,7 @@
          <enum value="0x8C2C" name="GL_TEXTURE_BINDING_BUFFER_ARB"/>
          <enum value="0x8C2C" name="GL_TEXTURE_BINDING_BUFFER_EXT"/>
@@ -164,15 +211,6 @@
          <enum value="0x8C37" name="GL_MIN_SAMPLE_SHADING_VALUE_ARB"/>
          <enum value="0x8C37" name="GL_MIN_SAMPLE_SHADING_VALUE_OES"/>
              <unused start="0x8C38" end="0x8C39" vendor="NV"/>
-@@ -4713,7 +4713,7 @@
-         <enum value="0x8C3E" name="GL_UNSIGNED_INT_5_9_9_9_REV" group="PixelType"/>
-         <enum value="0x8C3E" name="GL_UNSIGNED_INT_5_9_9_9_REV_APPLE" group="PixelType"/>
-         <enum value="0x8C3E" name="GL_UNSIGNED_INT_5_9_9_9_REV_EXT" group="PixelType"/>
--        <enum value="0x8C3F" name="GL_TEXTURE_SHARED_SIZE"/>
-+        <enum value="0x8C3F" name="GL_TEXTURE_SHARED_SIZE" group="GetTextureParameter"/>
-         <enum value="0x8C3F" name="GL_TEXTURE_SHARED_SIZE_EXT"/>
-         <enum value="0x8C40" name="GL_SRGB" group="InternalFormat"/>
-         <enum value="0x8C40" name="GL_SRGB_EXT" group="InternalFormat"/>
 @@ -5049,7 +5049,7 @@
          <enum value="0x8D56" name="GL_FRAMEBUFFER_INCOMPLETE_MULTISAMPLE_APPLE"/>
          <enum value="0x8D56" name="GL_FRAMEBUFFER_INCOMPLETE_MULTISAMPLE_EXT"/>
@@ -209,19 +247,6 @@
          <enum value="0x8E1F" name="GL_MAX_COMBINED_TESS_EVALUATION_UNIFORM_COMPONENTS_EXT"/>
          <enum value="0x8E1F" name="GL_MAX_COMBINED_TESS_EVALUATION_UNIFORM_COMPONENTS_OES"/>
          <enum value="0x8E20" name="GL_COLOR_SAMPLES_NV"/>
-@@ -5363,10 +5363,10 @@
-         <enum value="0x8E4B" name="GL_COMPATIBLE_SUBROUTINES" group="ProgramResourceProperty,SubroutineParameterName"/>
-         <enum value="0x8E4C" name="GL_QUADS_FOLLOW_PROVOKING_VERTEX_CONVENTION"/>
-         <enum value="0x8E4C" name="GL_QUADS_FOLLOW_PROVOKING_VERTEX_CONVENTION_EXT"/>
--        <enum value="0x8E4D" name="GL_FIRST_VERTEX_CONVENTION" group="VertexProvokingMode"/>
-+        <enum value="0x8E4D" name="GL_FIRST_VERTEX_CONVENTION" group="PatchParameterName,VertexProvokingMode"/>
-         <enum value="0x8E4D" name="GL_FIRST_VERTEX_CONVENTION_EXT"/>
-         <enum value="0x8E4D" name="GL_FIRST_VERTEX_CONVENTION_OES"/>
--        <enum value="0x8E4E" name="GL_LAST_VERTEX_CONVENTION" group="VertexProvokingMode"/>
-+        <enum value="0x8E4E" name="GL_LAST_VERTEX_CONVENTION" group="PatchParameterName,VertexProvokingMode"/>
-         <enum value="0x8E4E" name="GL_LAST_VERTEX_CONVENTION_EXT"/>
-         <enum value="0x8E4E" name="GL_LAST_VERTEX_CONVENTION_OES"/>
-         <enum value="0x8E4F" name="GL_PROVOKING_VERTEX" group="GetPName"/>
 @@ -5377,7 +5377,7 @@
          <enum value="0x8E50" name="GL_SAMPLE_LOCATION_NV" alias="GL_SAMPLE_POSITION_NV"/>
          <enum value="0x8E51" name="GL_SAMPLE_MASK" group="EnableCap"/>
@@ -260,44 +285,8 @@
          <enum value="0x8E5F" name="GL_MAX_PROGRAM_TEXTURE_GATHER_OFFSET_ARB"/>
          <enum value="0x8E5F" name="GL_MAX_PROGRAM_TEXTURE_GATHER_OFFSET_NV"/>
          <enum value="0x8E60" name="GL_MAX_MESH_UNIFORM_BLOCKS_EXT"/>
-@@ -5447,58 +5447,58 @@
-         <enum value="0x8E73" name="GL_PATCH_DEFAULT_INNER_LEVEL_EXT"/>
-         <enum value="0x8E74" name="GL_PATCH_DEFAULT_OUTER_LEVEL" group="PatchParameterName"/>
-         <enum value="0x8E74" name="GL_PATCH_DEFAULT_OUTER_LEVEL_EXT"/>
--        <enum value="0x8E75" name="GL_TESS_CONTROL_OUTPUT_VERTICES"/>
-+        <enum value="0x8E75" name="GL_TESS_CONTROL_OUTPUT_VERTICES" group="PatchParameterName"/>
-         <enum value="0x8E75" name="GL_TESS_CONTROL_OUTPUT_VERTICES_EXT"/>
-         <enum value="0x8E75" name="GL_TESS_CONTROL_OUTPUT_VERTICES_OES"/>
--        <enum value="0x8E76" name="GL_TESS_GEN_MODE"/>
-+        <enum value="0x8E76" name="GL_TESS_GEN_MODE" group="PatchParameterName"/>
-         <enum value="0x8E76" name="GL_TESS_GEN_MODE_EXT"/>
-         <enum value="0x8E76" name="GL_TESS_GEN_MODE_OES"/>
--        <enum value="0x8E77" name="GL_TESS_GEN_SPACING"/>
-+        <enum value="0x8E77" name="GL_TESS_GEN_SPACING" group="PatchParameterName"/>
-         <enum value="0x8E77" name="GL_TESS_GEN_SPACING_EXT"/>
-         <enum value="0x8E77" name="GL_TESS_GEN_SPACING_OES"/>
--        <enum value="0x8E78" name="GL_TESS_GEN_VERTEX_ORDER"/>
-+        <enum value="0x8E78" name="GL_TESS_GEN_VERTEX_ORDER" group="PatchParameterName"/>
-         <enum value="0x8E78" name="GL_TESS_GEN_VERTEX_ORDER_EXT"/>
-         <enum value="0x8E78" name="GL_TESS_GEN_VERTEX_ORDER_OES"/>
--        <enum value="0x8E79" name="GL_TESS_GEN_POINT_MODE"/>
-+        <enum value="0x8E79" name="GL_TESS_GEN_POINT_MODE" group="PatchParameterName"/>
-         <enum value="0x8E79" name="GL_TESS_GEN_POINT_MODE_EXT"/>
-         <enum value="0x8E79" name="GL_TESS_GEN_POINT_MODE_OES"/>
--        <enum value="0x8E7A" name="GL_ISOLINES"/>
-+        <enum value="0x8E7A" name="GL_ISOLINES" group="PatchParameterName"/>
-         <enum value="0x8E7A" name="GL_ISOLINES_EXT"/>
-         <enum value="0x8E7A" name="GL_ISOLINES_OES"/>
--        <enum value="0x8E7B" name="GL_FRACTIONAL_ODD"/>
-+        <enum value="0x8E7B" name="GL_FRACTIONAL_ODD" group="PatchParameterName"/>
-         <enum value="0x8E7B" name="GL_FRACTIONAL_ODD_EXT"/>
-         <enum value="0x8E7B" name="GL_FRACTIONAL_ODD_OES"/>
--        <enum value="0x8E7C" name="GL_FRACTIONAL_EVEN"/>
-+        <enum value="0x8E7C" name="GL_FRACTIONAL_EVEN" group="PatchParameterName"/>
-         <enum value="0x8E7C" name="GL_FRACTIONAL_EVEN_EXT"/>
-         <enum value="0x8E7C" name="GL_FRACTIONAL_EVEN_OES"/>
--        <enum value="0x8E7D" name="GL_MAX_PATCH_VERTICES"/>
-+        <enum value="0x8E7D" name="GL_MAX_PATCH_VERTICES" group="PatchParameterName"/>
+@@ -5474,31 +5474,31 @@
+         <enum value="0x8E7D" name="GL_MAX_PATCH_VERTICES"/>
          <enum value="0x8E7D" name="GL_MAX_PATCH_VERTICES_EXT"/>
          <enum value="0x8E7D" name="GL_MAX_PATCH_VERTICES_OES"/>
 -        <enum value="0x8E7E" name="GL_MAX_TESS_GEN_LEVEL"/>
@@ -399,16 +388,12 @@
          <enum value="0x906E" name="GL_IMAGE_BINDING_FORMAT_EXT"/>
          <enum value="0x906F" name="GL_RGB10_A2UI" group="InternalFormat,SizedInternalFormat"/>
          <enum value="0x9070" name="GL_PATH_FORMAT_SVG_NV" group="PathStringFormat"/>
-@@ -6003,20 +6003,20 @@
-         <enum value="0x90BF" name="GL_PATH_COVER_DEPTH_FUNC_NV"/>
-             <unused start="0x90C0" end="0x90C6" vendor="NV"/>
+@@ -6005,18 +6005,18 @@
          <enum value="0x90C7" name="GL_IMAGE_FORMAT_COMPATIBILITY_TYPE" group="InternalFormatPName"/>
--        <enum value="0x90C8" name="GL_IMAGE_FORMAT_COMPATIBILITY_BY_SIZE"/>
--        <enum value="0x90C9" name="GL_IMAGE_FORMAT_COMPATIBILITY_BY_CLASS"/>
+         <enum value="0x90C8" name="GL_IMAGE_FORMAT_COMPATIBILITY_BY_SIZE"/>
+         <enum value="0x90C9" name="GL_IMAGE_FORMAT_COMPATIBILITY_BY_CLASS"/>
 -        <enum value="0x90CA" name="GL_MAX_VERTEX_IMAGE_UNIFORMS"/>
 -        <enum value="0x90CB" name="GL_MAX_TESS_CONTROL_IMAGE_UNIFORMS"/>
-+        <enum value="0x90C8" name="GL_IMAGE_FORMAT_COMPATIBILITY_BY_SIZE" group="InternalFormatPName"/>
-+        <enum value="0x90C9" name="GL_IMAGE_FORMAT_COMPATIBILITY_BY_CLASS" group="InternalFormatPName"/>
 +        <enum value="0x90CA" name="GL_MAX_VERTEX_IMAGE_UNIFORMS" group="GetPName"/>
 +        <enum value="0x90CB" name="GL_MAX_TESS_CONTROL_IMAGE_UNIFORMS" group="GetPName"/>
          <enum value="0x90CB" name="GL_MAX_TESS_CONTROL_IMAGE_UNIFORMS_EXT"/>
@@ -437,26 +422,6 @@
          <enum value="0x90DF" name="GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT" group="GetPName"/>
              <unused start="0x90E0" vendor="NV"/>
          <enum value="0x90E1" name="GL_SYNC_X11_FENCE_EXT"/>
-@@ -6070,8 +6070,8 @@
-         <enum value="0x9104" name="GL_TEXTURE_BINDING_2D_MULTISAMPLE" group="GetPName"/>
-         <enum value="0x9105" name="GL_TEXTURE_BINDING_2D_MULTISAMPLE_ARRAY" group="GetPName"/>
-         <enum value="0x9105" name="GL_TEXTURE_BINDING_2D_MULTISAMPLE_ARRAY_OES"/>
--        <enum value="0x9106" name="GL_TEXTURE_SAMPLES"/>
--        <enum value="0x9107" name="GL_TEXTURE_FIXED_SAMPLE_LOCATIONS"/>
-+        <enum value="0x9106" name="GL_TEXTURE_SAMPLES" group="GetTextureParameter"/>
-+        <enum value="0x9107" name="GL_TEXTURE_FIXED_SAMPLE_LOCATIONS" group="GetTextureParameter"/>
-         <enum value="0x9108" name="GL_SAMPLER_2D_MULTISAMPLE" group="AttributeType,UniformType"/>
-         <enum value="0x9109" name="GL_INT_SAMPLER_2D_MULTISAMPLE" group="AttributeType,UniformType"/>
-         <enum value="0x910A" name="GL_UNSIGNED_INT_SAMPLER_2D_MULTISAMPLE" group="AttributeType,UniformType"/>
-@@ -6130,7 +6130,7 @@
-         <enum value="0x912C" name="GL_PACK_COMPRESSED_BLOCK_HEIGHT"/>
-         <enum value="0x912D" name="GL_PACK_COMPRESSED_BLOCK_DEPTH"/>
-         <enum value="0x912E" name="GL_PACK_COMPRESSED_BLOCK_SIZE"/>
--        <enum value="0x912F" name="GL_TEXTURE_IMMUTABLE_FORMAT"/>
-+        <enum value="0x912F" name="GL_TEXTURE_IMMUTABLE_FORMAT" group="GetTextureParameter"/>
-         <enum value="0x912F" name="GL_TEXTURE_IMMUTABLE_FORMAT_EXT"/>
-     </enums>
- 
 @@ -6154,15 +6154,15 @@
  
      <enums namespace="GL" start="0x9140" end="0x923F" vendor="AMD" comment="Khronos bugs 5899, 6004">
@@ -498,78 +463,6 @@
          <enum value="0x91BE" name="GL_MAX_COMPUTE_WORK_GROUP_COUNT" group="GetPName"/>
          <enum value="0x91BF" name="GL_MAX_COMPUTE_WORK_GROUP_SIZE" group="GetPName"/>
          <enum value="0x91BF" name="GL_MAX_COMPUTE_FIXED_GROUP_SIZE_ARB" alias="GL_MAX_COMPUTE_WORK_GROUP_SIZE"/>
-@@ -6354,39 +6354,39 @@
-         <enum value="0x9291" name="GL_PLUS_NV"/>
-         <enum value="0x9292" name="GL_PLUS_DARKER_NV"/>
-             <unused start="0x9293" vendor="NV"/>
--        <enum value="0x9294" name="GL_MULTIPLY"/>
-+        <enum value="0x9294" name="GL_MULTIPLY" group="BlendEquationModeEXT"/>
-         <enum value="0x9294" name="GL_MULTIPLY_KHR"/>
-         <enum value="0x9294" name="GL_MULTIPLY_NV"/>
--        <enum value="0x9295" name="GL_SCREEN"/>
-+        <enum value="0x9295" name="GL_SCREEN" group="BlendEquationModeEXT"/>
-         <enum value="0x9295" name="GL_SCREEN_KHR"/>
-         <enum value="0x9295" name="GL_SCREEN_NV"/>
--        <enum value="0x9296" name="GL_OVERLAY"/>
-+        <enum value="0x9296" name="GL_OVERLAY" group="BlendEquationModeEXT"/>
-         <enum value="0x9296" name="GL_OVERLAY_KHR"/>
-         <enum value="0x9296" name="GL_OVERLAY_NV"/>
--        <enum value="0x9297" name="GL_DARKEN"/>
-+        <enum value="0x9297" name="GL_DARKEN" group="BlendEquationModeEXT"/>
-         <enum value="0x9297" name="GL_DARKEN_KHR"/>
-         <enum value="0x9297" name="GL_DARKEN_NV"/>
--        <enum value="0x9298" name="GL_LIGHTEN"/>
-+        <enum value="0x9298" name="GL_LIGHTEN" group="BlendEquationModeEXT"/>
-         <enum value="0x9298" name="GL_LIGHTEN_KHR"/>
-         <enum value="0x9298" name="GL_LIGHTEN_NV"/>
--        <enum value="0x9299" name="GL_COLORDODGE"/>
-+        <enum value="0x9299" name="GL_COLORDODGE" group="BlendEquationModeEXT"/>
-         <enum value="0x9299" name="GL_COLORDODGE_KHR"/>
-         <enum value="0x9299" name="GL_COLORDODGE_NV"/>
--        <enum value="0x929A" name="GL_COLORBURN"/>
-+        <enum value="0x929A" name="GL_COLORBURN" group="BlendEquationModeEXT"/>
-         <enum value="0x929A" name="GL_COLORBURN_KHR"/>
-         <enum value="0x929A" name="GL_COLORBURN_NV"/>
--        <enum value="0x929B" name="GL_HARDLIGHT"/>
-+        <enum value="0x929B" name="GL_HARDLIGHT" group="BlendEquationModeEXT"/>
-         <enum value="0x929B" name="GL_HARDLIGHT_KHR"/>
-         <enum value="0x929B" name="GL_HARDLIGHT_NV"/>
--        <enum value="0x929C" name="GL_SOFTLIGHT"/>
-+        <enum value="0x929C" name="GL_SOFTLIGHT" group="BlendEquationModeEXT"/>
-         <enum value="0x929C" name="GL_SOFTLIGHT_KHR"/>
-         <enum value="0x929C" name="GL_SOFTLIGHT_NV"/>
-             <unused start="0x929D" vendor="NV"/>
--        <enum value="0x929E" name="GL_DIFFERENCE"/>
-+        <enum value="0x929E" name="GL_DIFFERENCE" group="BlendEquationModeEXT"/>
-         <enum value="0x929E" name="GL_DIFFERENCE_KHR"/>
-         <enum value="0x929E" name="GL_DIFFERENCE_NV"/>
-         <enum value="0x929F" name="GL_MINUS_NV"/>
--        <enum value="0x92A0" name="GL_EXCLUSION"/>
-+        <enum value="0x92A0" name="GL_EXCLUSION" group="BlendEquationModeEXT"/>
-         <enum value="0x92A0" name="GL_EXCLUSION_KHR"/>
-         <enum value="0x92A0" name="GL_EXCLUSION_NV"/>
-         <enum value="0x92A1" name="GL_CONTRAST_NV"/>
-@@ -6399,16 +6399,16 @@
-         <enum value="0x92A8" name="GL_PINLIGHT_NV"/>
-         <enum value="0x92A9" name="GL_HARDMIX_NV"/>
-             <unused start="0x92AA" end="0x92AC" vendor="NV"/>
--        <enum value="0x92AD" name="GL_HSL_HUE"/>
-+        <enum value="0x92AD" name="GL_HSL_HUE" group="BlendEquationModeEXT"/>
-         <enum value="0x92AD" name="GL_HSL_HUE_KHR"/>
-         <enum value="0x92AD" name="GL_HSL_HUE_NV"/>
--        <enum value="0x92AE" name="GL_HSL_SATURATION"/>
-+        <enum value="0x92AE" name="GL_HSL_SATURATION" group="BlendEquationModeEXT"/>
-         <enum value="0x92AE" name="GL_HSL_SATURATION_KHR"/>
-         <enum value="0x92AE" name="GL_HSL_SATURATION_NV"/>
--        <enum value="0x92AF" name="GL_HSL_COLOR"/>
-+        <enum value="0x92AF" name="GL_HSL_COLOR" group="BlendEquationModeEXT"/>
-         <enum value="0x92AF" name="GL_HSL_COLOR_KHR"/>
-         <enum value="0x92AF" name="GL_HSL_COLOR_NV"/>
--        <enum value="0x92B0" name="GL_HSL_LUMINOSITY"/>
-+        <enum value="0x92B0" name="GL_HSL_LUMINOSITY" group="BlendEquationModeEXT"/>
-         <enum value="0x92B0" name="GL_HSL_LUMINOSITY_KHR"/>
-         <enum value="0x92B0" name="GL_HSL_LUMINOSITY_NV"/>
-         <enum value="0x92B1" name="GL_PLUS_CLAMPED_NV"/>
 @@ -6421,14 +6421,14 @@
          <enum value="0x92BB" name="GL_PURGED_CONTEXT_RESET_NV"/>
              <unused start="0x92BC" end="0x92BD" vendor="NV"/>
@@ -641,3 +534,12 @@
          <enum value="0x9383" name="GL_VIEW_CLASS_EAC_R11"/>
          <enum value="0x9384" name="GL_VIEW_CLASS_EAC_RG11"/>
          <enum value="0x9385" name="GL_VIEW_CLASS_ETC2_RGB"/>
+@@ -13207,7 +13207,7 @@
+         </command>
+         <command>
+             <proto>void <name>glGetBooleani_v</name></proto>
+-            <param group="BufferTargetARB"><ptype>GLenum</ptype> <name>target</name></param>
++            <param group="GetPName"><ptype>GLenum</ptype> <name>target</name></param>
+             <param><ptype>GLuint</ptype> <name>index</name></param>
+             <param len="COMPSIZE(target)"><ptype>GLboolean</ptype> *<name>data</name></param>
+         </command>
