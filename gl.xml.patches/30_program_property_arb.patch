@@ -5,7 +5,7 @@
          <enum value="0x8265" name="GL_MAX_COMPUTE_ATOMIC_COUNTERS" group="GetPName"/>
          <enum value="0x8266" name="GL_MAX_COMBINED_COMPUTE_UNIFORM_COMPONENTS" group="GetPName"/>
 -        <enum value="0x8267" name="GL_COMPUTE_WORK_GROUP_SIZE" group="ProgramPropertyARB"/>
-+        <enum value="0x8267" name="GL_COMPUTE_WORK_GROUP_SIZE" group="ProgramPropertyARB" value_type="int"/>
++        <enum value="0x8267" name="GL_COMPUTE_WORK_GROUP_SIZE" group="ProgramPropertyARB" value_type="int" value_length="3"/>
          <enum value="0x8268" name="GL_DEBUG_TYPE_MARKER" group="DebugType"/>
          <enum value="0x8268" name="GL_DEBUG_TYPE_MARKER_KHR"/>
          <enum value="0x8269" name="GL_DEBUG_TYPE_PUSH_GROUP" group="DebugType"/>
