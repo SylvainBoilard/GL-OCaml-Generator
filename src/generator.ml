@@ -61,6 +61,16 @@ let caml_value_of_c_value value = function
   | Bigarray _ -> failwith "caml_value_of_c_value: bigarray value"
   | Unimplemented -> failwith "caml_value_of_c_value: unimplemented value"
 
+(* Variants whose C output type is fixed (float, bool, int64) are not
+   polymorphic: the payload type of their "value_for" selector and their
+   output type are the concrete type, so only enums carrying a matching
+   payload are accepted.  Only int outputs remain polymorphic ('a). *)
+let monomorphic_payload = function
+  | Float | Array Float -> Some "float"
+  | Bool | Array Bool -> Some "bool"
+  | Int64 | Array Int64 -> Some "int64"
+  | _ -> None
+
 let get_length param exp_in_params imp_in_params = match param.length with
   | None -> failwith "get_length: parameter has no length"
   | Some length ->
@@ -119,27 +129,32 @@ let caml_array_of_c_array param exp_in_params imp_in_params command buffer =
   if inner_caml_type = Float
   then bprintf buffer "    caml_%s_array = caml_alloc_float_array(%s);\n" pname length
   else bprintf buffer "    caml_%s_array = caml_alloc(0, %s);\n" pname length;
+  (* Monomorphic variants (float, bool, int64) have a fixed C element type:
+     their conversion does not depend on the selector, so no runtime lookup
+     is needed.  Only polymorphic (int) outputs look up the value type of the
+     selector in the global gl_enums_value_type table (parallel to gl_enums,
+     so the OCaml enum value is directly the index) and convert each element
+     with the Val_by_type function. *)
+  let is_monomorphic = monomorphic_payload inner_caml_type <> None in
   begin match param.value_for with
-  | Some ref_pname when inner_caml_type <> Float ->
-     (* The type of the elements depends on the value of the referenced
-        parameter at runtime: look up the value type once in the global
-        gl_enums_value_type table (parallel to gl_enums, so the OCaml enum
-        value is directly the index), then convert each element with the
-        Val_by_type function.  (A float array does not need the lookup: its
-        elements are stored as doubles whatever the selector is.) *)
+  | Some ref_pname when not is_monomorphic ->
      let ref_param = List.find (fun param -> param.pname = ref_pname) command.params in
      bprintf buffer "    const enum gl_value_type %s_type = gl_enums_value_type[Int_val(%s)];\n"
        pname (replace_if_reserved_c_word ref_param.pname)
   | _ -> ()
   end;
   bprintf buffer "    for (int i = 0; i < %s; ++i)\n" length;
-  begin match param.value_for, inner_caml_type with
-  | _, Float ->
+  begin match inner_caml_type, param.value_for with
+  | Float, _ ->
      bprintf buffer "        Store_double_array_field(caml_%s_array, i, %s_array[i]);\n" pname pname
-  | None, _ ->
+  | Bool, _ ->
+     bprintf buffer "        Field(caml_%s_array, i) = Val_bool(%s_array[i]);\n" pname pname
+  | Int64, _ ->
+     bprintf buffer "        Field(caml_%s_array, i) = caml_copy_int64(%s_array[i]);\n" pname pname
+  | _, None ->
      let element = caml_value_of_c_value (sprintf "%s_array[i]" pname) inner_caml_type in
      bprintf buffer "        Field(caml_%s_array, i) = %s;\n" pname element
-  | Some _ref_pname, _ ->
+  | _, Some _ref_pname ->
      bprintf buffer "        Field(caml_%s_array, i) = Val_by_type(%s_type, %s_array[i]);\n" pname pname pname
   end
 
@@ -253,7 +268,8 @@ enum gl_value_type
     Enum,
     Int,
     Bool,
-    Float
+    Float,
+    Int64
 };
 
 " (string_of_api api) version (get_gl_include_file_name api version)
@@ -306,6 +322,7 @@ let emit_c_glenums_translation_table c_out buffer enums_sorted_by_value selector
         | None, Some "int" -> "Int"
         | None, Some "bool" -> "Bool"
         | None, Some "float" -> "Float"
+        | None, Some "int64" -> "Int64"
         | None, None -> "Int"
         | None, Some value_type ->
            warn_at "gl.xml" enum.line "unexpected value_type \"%s\" for enum \"%s\"; subtituting \"int\"." value_type enum.ename;
@@ -361,12 +378,15 @@ static inline value Val_by_type(enum gl_value_type t, GLint p)
         return Val_bool(p);
     if (t == Float)
         caml_invalid_argument(\"GL: a float payload requires a float (fv) variant\");
+    if (t == Int64)
+        caml_invalid_argument(\"GL: an int64 payload requires an int64 (i64v) variant\");
     return Val_int(p);
 }
 
 /* Convert an OCaml value to a C integer/enum value, according to the runtime
-   value type of the \"value_for\" selector.  A float payload is rejected here:
-   it is only valid with a float (fv) variant. */
+   value type of the \"value_for\" selector.  Float and int64 payloads are
+   rejected here: they are only valid with their dedicated monomorphic
+   variant. */
 static inline intnat C_value_by_type_i(enum gl_value_type t, value v)
 {
     if (t == Enum)
@@ -375,6 +395,8 @@ static inline intnat C_value_by_type_i(enum gl_value_type t, value v)
         return Bool_val(v);
     if (t == Float)
         caml_invalid_argument(\"GL: a float payload requires a float (fv) variant\");
+    if (t == Int64)
+        caml_invalid_argument(\"GL: an int64 payload requires an int64 (i64v) variant\");
     return Int_val(v);
 }
 
@@ -387,6 +409,8 @@ static inline double C_value_by_type_f(enum gl_value_type t, value v)
         return Bool_val(v);
     if (t == Float)
         return Double_val(v);
+    if (t == Int64)
+        caml_invalid_argument(\"GL: an int64 payload requires an int64 (i64v) variant\");
     return Int_val(v);
 }
 
@@ -424,15 +448,15 @@ let emit_caml_function
            (* FIXME: if a function has several parameters with different "value_for"
               attributes, we need to emit 'a, then 'b, then 'c and so on. *)
            then
-             (* A float variant (fv) is not polymorphic: the payload type is
-                concretely float. *)
+             (* Monomorphic variants (fv, bool, int64) have a concrete
+                payload type; only the int variant is polymorphic. *)
              sprintf "%s:%s" (replace_if_reserved_caml_word param.pname)
-               (match param.caml_type with Float -> "float" | _ -> "'a")
+               (match monomorphic_payload param.caml_type with Some t -> t | None -> "'a")
            else if List.exists (fun other -> other.value_for = Some param.pname) command.params
            then (
              let[@warning "-8"] Enum gl_group = param.caml_type in
              let ref_param = List.find (fun other -> other.value_for = Some param.pname) command.params in
-             let payload = match ref_param.caml_type with Float | Array Float -> "float" | _ -> "'a" in
+             let payload = match monomorphic_payload ref_param.caml_type with Some t -> t | None -> "'a" in
              sprintf "%s:([`%s] * %s) enum" (replace_if_reserved_caml_word param.pname) gl_group payload
            ) else sprintf "%s:%s" (replace_if_reserved_caml_word param.pname) (string_of_caml_type param.caml_type)
          ) exp_in_params
@@ -449,10 +473,14 @@ let emit_caml_function
              string_of_caml_type param.caml_type
            else
              match param.caml_type with
-             | Array Float -> "float array"
-             | Array _ -> "'a array"
-             | Float -> "float"
-             | _ -> "'a"
+             | Array _ ->
+                (match monomorphic_payload param.caml_type with
+                 | Some t -> t ^ " array"
+                 | None -> "'a array")
+             | _ ->
+                (match monomorphic_payload param.caml_type with
+                 | Some t -> t
+                 | None -> "'a")
          ) all_explicit_outputs
        |> String.concat " * "
   in
@@ -553,10 +581,11 @@ let emit_c_function
     (* For scalar output parameters with a "value_for" attribute (array
        outputs emit their own lookup in caml_array_of_c_array), look up the
        value type of the referenced selector once, before building the
-       return value. *)
+       return value.  Monomorphic variants (float, bool, int64) convert
+       directly and need no lookup. *)
     List.iter (fun param ->
         match param.value_for, param.caml_type with
-        | Some _, (Array _ | Float) -> ()
+        | Some _, (Array _ | Float | Bool | Int64) -> ()
         | Some ref_pname, _ ->
            let pname = replace_if_reserved_c_word param.pname in
            let ref_param = List.find (fun p -> p.pname = ref_pname) command.params in
@@ -565,10 +594,12 @@ let emit_c_function
         | None, _ -> ()
       ) all_explicit_outputs;
     (* Scalar outputs with a "value_for" attribute are converted with
-       Val_by_type; array and float outputs use their usual conversion. *)
+       Val_by_type, except monomorphic variants (float, bool, int64) which
+       use their usual direct conversion; array outputs use their usual
+       conversion. *)
     let output_caml_value param var =
       match param.value_for, param.caml_type with
-      | Some _, (Array _ | Float) | None, _ -> caml_value_of_c_value var param.caml_type
+      | Some _, (Array _ | Float | Bool | Int64) | None, _ -> caml_value_of_c_value var param.caml_type
       | Some _, _ ->
          sprintf "Val_by_type(%s_type, %s)" (replace_if_reserved_c_word param.pname) var
     in
