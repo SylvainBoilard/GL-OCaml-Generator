@@ -64,14 +64,29 @@ let caml_value_of_c_value value = function
 let get_length param exp_in_params imp_in_params = match param.length with
   | None -> failwith "get_length: parameter has no length"
   | Some length ->
-     match List.find_opt (fun other_param -> other_param.pname = length) exp_in_params with
-     | Some other_param ->
-        let other_pname = replace_if_reserved_c_word other_param.pname in
-        c_value_of_caml_value other_pname other_param.caml_type
-     | None ->
-        if List.exists (fun other_param -> other_param.pname = length) imp_in_params
-        then replace_if_reserved_c_word length
-        else length
+     (* When the length is a COMPSIZE(...) expression and the parameter has a
+        "value_for" attribute, the length depends on the runtime value of the
+        selector: look it up in the gl_enums_value_length table (parallel to
+        gl_enums, so the OCaml enum value is directly the index) instead of
+        emitting the unimplementable COMPSIZE literal. *)
+     begin match param.value_for with
+     | Some ref_pname when String.starts_with ~prefix:"COMPSIZE(" length ->
+        let ref_param =
+          match List.find_opt (fun p -> p.pname = ref_pname) (exp_in_params @ imp_in_params) with
+          | Some p -> p
+          | None -> failwith (sprintf "get_length: \"value_for\" selector \"%s\" not found" ref_pname)
+        in
+        sprintf "value_length_of_selector(%s)" (replace_if_reserved_c_word ref_param.pname)
+     | _ ->
+        match List.find_opt (fun other_param -> other_param.pname = length) exp_in_params with
+        | Some other_param ->
+           let other_pname = replace_if_reserved_c_word other_param.pname in
+           c_value_of_caml_value other_pname other_param.caml_type
+        | None ->
+           if List.exists (fun other_param -> other_param.pname = length) imp_in_params
+           then replace_if_reserved_c_word length
+           else length
+     end
 
 let c_array_of_caml_array param exp_in_params imp_in_params buffer =
   let gl_type =
@@ -299,6 +314,26 @@ let emit_c_glenums_translation_table c_out buffer enums_sorted_by_value selector
       bprintf buffer "    %s, // %s\n" value_type enum.ename
     ) enums_sorted_by_value;
   bprintf buffer "};\n\n";
+  (* Length of the output array selected by each enum when it is used as a
+     "value_for" selector.  This table is parallel to gl_enums, so the length
+     for a selector s is gl_enums_value_length[Int_val(s)].  The default is 1
+     (scalar output); 0 means "variable length" and makes the generated stub
+     raise an exception at runtime (see value_length_of_selector). *)
+  bprintf buffer "const GLsizei gl_enums_value_length[] = {\n";
+  List.iter (fun enum ->
+      let value_length = match enum.value_length with
+        | None -> 1
+        | Some l ->
+           (match int_of_string_opt l with
+            | Some n -> n
+            | None ->
+               warn_at "gl.xml" enum.line "invalid value_length \"%s\" for enum \"%s\"; substituting 1."
+                 l enum.ename;
+               1)
+      in
+      bprintf buffer "    %d, // %s\n" value_length enum.ename
+    ) enums_sorted_by_value;
+  bprintf buffer "};\n\n";
   Buffer.output_buffer c_out buffer
 
 let emit_c_static_functions c_out =
@@ -353,6 +388,18 @@ static inline double C_value_by_type_f(enum gl_value_type t, value v)
     if (t == Float)
         return Double_val(v);
     return Int_val(v);
+}
+
+/* Length of the output array selected by a \"value_for\" selector, looked up
+   in the gl_enums_value_length table (parallel to gl_enums).  A length of 0
+   means \"variable length\": such outputs cannot be handled generically and
+   raise an exception at runtime. */
+static inline GLsizei value_length_of_selector(value selector)
+{
+    GLsizei length = gl_enums_value_length[Int_val(selector)];
+    if (length == 0)
+        caml_failwith(\"GL: variable-length output cannot be converted automatically\");
+    return length;
 }
 
 static int COMPSIZE(...)
