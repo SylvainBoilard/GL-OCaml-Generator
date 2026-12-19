@@ -2,7 +2,7 @@
 +++ b/gl.xml
 @@ -6086,15 +6086,15 @@
          <enum value="0x9110" name="GL_MAX_INTEGER_SAMPLES" group="GetPName"/>
-         <enum value="0x9111" name="GL_MAX_SERVER_WAIT_TIMEOUT" group="GetPName"/>
+         <enum value="0x9111" name="GL_MAX_SERVER_WAIT_TIMEOUT" group="GetPName" value_type="int64"/>
          <enum value="0x9111" name="GL_MAX_SERVER_WAIT_TIMEOUT_APPLE"/>
 -        <enum value="0x9112" name="GL_OBJECT_TYPE" group="SyncParameterName"/>
 +        <enum value="0x9112" name="GL_OBJECT_TYPE" group="SyncParameterName" value_group="ObjectIdentifier"/>

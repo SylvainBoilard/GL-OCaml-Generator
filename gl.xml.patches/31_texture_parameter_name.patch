@@ -1,3 +1,13 @@
+This patch types the TextureParameterName enums (value_type / value_group /
+value_length) and adds value_for="pname" to the input parameters of
+glTexParameterf / glTexParameteri and to the vectorial setter variants
+glTexParameterfv / glTexParameteriv / glTexParameterIiv /
+glTexParameterIuiv.
+
+For the vectorial variants, the params array length and element type depend
+on the runtime value of pname; the generated stubs copy the OCaml array to
+a C array whose length is looked up from the selector (value_length) and
+checked against the OCaml array length.
 --- a/gl.xml
 +++ b/gl.xml
 @@ -937,11 +937,11 @@
@@ -93,7 +103,25 @@
          <enum value="0x90EB" name="GL_MAX_COMPUTE_WORK_GROUP_INVOCATIONS" group="GetPName"/>
          <enum value="0x90EB" name="GL_MAX_COMPUTE_FIXED_GROUP_INVOCATIONS_ARB" alias="GL_MAX_COMPUTE_WORK_GROUP_INVOCATIONS"/>
          <enum value="0x90EC" name="GL_UNIFORM_BLOCK_REFERENCED_BY_COMPUTE_SHADER" group="UniformBlockPName"/>
-@@ -24803,7 +24803,7 @@
+@@ -24761,7 +24761,7 @@
+             <proto>void <name>glTexParameterIiv</name></proto>
+             <param group="TextureTarget"><ptype>GLenum</ptype> <name>target</name></param>
+             <param group="TextureParameterName"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param len="COMPSIZE(pname)">const <ptype>GLint</ptype> *<name>params</name></param>
++            <param len="COMPSIZE(pname)" value_for="pname">const <ptype>GLint</ptype> *<name>params</name></param>
+             <glx type="render" opcode="346"/>
+         </command>
+         <command>
+@@ -24782,7 +24782,7 @@
+             <proto>void <name>glTexParameterIuiv</name></proto>
+             <param group="TextureTarget"><ptype>GLenum</ptype> <name>target</name></param>
+             <param group="TextureParameterName"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param len="COMPSIZE(pname)">const <ptype>GLuint</ptype> *<name>params</name></param>
++            <param len="COMPSIZE(pname)" value_for="pname">const <ptype>GLuint</ptype> *<name>params</name></param>
+             <glx type="render" opcode="347"/>
+         </command>
+         <command>
+@@ -24803,28 +24803,28 @@
              <proto>void <name>glTexParameterf</name></proto>
              <param group="TextureTarget"><ptype>GLenum</ptype> <name>target</name></param>
              <param group="TextureParameterName"><ptype>GLenum</ptype> <name>pname</name></param>
@@ -102,12 +130,27 @@
              <glx type="render" opcode="105"/>
          </command>
          <command>
-@@ -24817,7 +24817,7 @@
+             <proto>void <name>glTexParameterfv</name></proto>
+             <param group="TextureTarget"><ptype>GLenum</ptype> <name>target</name></param>
+             <param group="TextureParameterName"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param kind="CheckedFloat32" len="COMPSIZE(pname)">const <ptype>GLfloat</ptype> *<name>params</name></param>
++            <param kind="CheckedFloat32" len="COMPSIZE(pname)" value_for="pname">const <ptype>GLfloat</ptype> *<name>params</name></param>
+             <glx type="render" opcode="106"/>
+         </command>
+         <command>
              <proto>void <name>glTexParameteri</name></proto>
              <param group="TextureTarget"><ptype>GLenum</ptype> <name>target</name></param>
              <param group="TextureParameterName"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param kind="CheckedInt32"><ptype>GLint</ptype> <name>param</name></param>
 +            <param kind="CheckedInt32" value_for="pname"><ptype>GLint</ptype> <name>param</name></param>
              <glx type="render" opcode="107"/>
+         </command>
+         <command>
+             <proto>void <name>glTexParameteriv</name></proto>
+             <param group="TextureTarget"><ptype>GLenum</ptype> <name>target</name></param>
+             <param group="TextureParameterName"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param kind="CheckedInt32" len="COMPSIZE(pname)">const <ptype>GLint</ptype> *<name>params</name></param>
++            <param kind="CheckedInt32" len="COMPSIZE(pname)" value_for="pname">const <ptype>GLint</ptype> *<name>params</name></param>
+             <glx type="render" opcode="108"/>
          </command>
          <command>

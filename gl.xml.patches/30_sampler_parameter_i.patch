@@ -1,3 +1,13 @@
+This patch types the SamplerParameterI enums (value_group) and adds
+value_for="pname" to the output parameters of glGetSamplerParameterIiv /
+glGetSamplerParameterIuiv / glGetSamplerParameteriv and to the input
+parameters of glSamplerParameteri / glSamplerParameteriv /
+glSamplerParameterIiv / glSamplerParameterIuiv.
+
+For the vectorial variants, the params array length and element type depend
+on the runtime value of pname; the generated stubs copy the OCaml array to
+a C array whose length is looked up from the selector (value_length) and
+checked against the OCaml array length.
 --- a/gl.xml
 +++ b/gl.xml
 @@ -3876,10 +3876,10 @@
@@ -40,7 +50,25 @@
          </command>
          <command>
              <proto>void <name>glGetSemaphoreParameterivNV</name></proto>
-@@ -22969,7 +22969,7 @@
+@@ -22917,7 +22917,7 @@
+             <proto>void <name>glSamplerParameterIiv</name></proto>
+             <param class="sampler"><ptype>GLuint</ptype> <name>sampler</name></param>
+             <param group="SamplerParameterI"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param len="COMPSIZE(pname)">const <ptype>GLint</ptype> *<name>param</name></param>
++            <param len="COMPSIZE(pname)" value_for="pname">const <ptype>GLint</ptype> *<name>param</name></param>
+         </command>
+         <command>
+             <proto>void <name>glSamplerParameterIivEXT</name></proto>
+@@ -22937,7 +22937,7 @@
+             <proto>void <name>glSamplerParameterIuiv</name></proto>
+             <param class="sampler"><ptype>GLuint</ptype> <name>sampler</name></param>
+             <param group="SamplerParameterI"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param len="COMPSIZE(pname)">const <ptype>GLuint</ptype> *<name>param</name></param>
++            <param len="COMPSIZE(pname)" value_for="pname">const <ptype>GLuint</ptype> *<name>param</name></param>
+         </command>
+         <command>
+             <proto>void <name>glSamplerParameterIuivEXT</name></proto>
+@@ -22969,13 +22969,13 @@
              <proto>void <name>glSamplerParameteri</name></proto>
              <param class="sampler"><ptype>GLuint</ptype> <name>sampler</name></param>
              <param group="SamplerParameterI"><ptype>GLenum</ptype> <name>pname</name></param>
@@ -49,3 +77,10 @@
          </command>
          <command>
              <proto>void <name>glSamplerParameteriv</name></proto>
+             <param class="sampler"><ptype>GLuint</ptype> <name>sampler</name></param>
+             <param group="SamplerParameterI"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param len="COMPSIZE(pname)">const <ptype>GLint</ptype> *<name>param</name></param>
++            <param len="COMPSIZE(pname)" value_for="pname">const <ptype>GLint</ptype> *<name>param</name></param>
+         </command>
+         <command>
+             <proto>void <name>glScaled</name></proto>

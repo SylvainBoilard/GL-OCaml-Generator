@@ -16,7 +16,7 @@
 -        <enum value="0x8191" name="GL_GENERATE_MIPMAP" group="InternalFormatPName,TextureParameterName"/>
 +        <enum value="0x8191" name="GL_GENERATE_MIPMAP" group="InternalFormatPName,TextureParameterName" value_type="bool"/>
          <enum value="0x8191" name="GL_GENERATE_MIPMAP_SGIS" group="TextureParameterName,GetTextureParameter"/>
-         <enum value="0x8192" name="GL_GENERATE_MIPMAP_HINT" group="HintTarget"/>
+         <enum value="0x8192" name="GL_GENERATE_MIPMAP_HINT" group="HintTarget" value_group="HintMode"/>
          <enum value="0x8192" name="GL_GENERATE_MIPMAP_HINT_SGIS" group="HintTarget,GetPName"/>
 @@ -2148,81 +2148,81 @@
          <enum value="0x826D" name="GL_DEBUG_GROUP_STACK_DEPTH" group="GetPName"/>
@@ -212,7 +212,7 @@
 -        <enum value="0x9380" name="GL_NUM_SAMPLE_COUNTS" group="InternalFormatPName"/>
 +        <enum value="0x9380" name="GL_NUM_SAMPLE_COUNTS" group="InternalFormatPName" value_type="int"/>
          <enum value="0x9381" name="GL_MULTISAMPLE_LINE_WIDTH_RANGE_ARB"/>
-         <enum value="0x9381" name="GL_MULTISAMPLE_LINE_WIDTH_RANGE" group="GetPName"/>
+         <enum value="0x9381" name="GL_MULTISAMPLE_LINE_WIDTH_RANGE" group="GetPName" value_type="float"/>
          <enum value="0x9382" name="GL_MULTISAMPLE_LINE_WIDTH_GRANULARITY_ARB"/>
 @@ -13990,7 +13990,7 @@
              <param group="InternalFormat"><ptype>GLenum</ptype> <name>internalformat</name></param>

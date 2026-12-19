@@ -1,0 +1,20 @@
+--- a/gl.xml
++++ b/gl.xml
+@@ -2077,7 +2077,7 @@
+         <enum value="0x8251" name="GL_DEBUG_TYPE_OTHER" group="DebugType"/>
+         <enum value="0x8251" name="GL_DEBUG_TYPE_OTHER_ARB"/>
+         <enum value="0x8251" name="GL_DEBUG_TYPE_OTHER_KHR"/>
+-        <enum value="0x8252" name="GL_LOSE_CONTEXT_ON_RESET"/>
++        <enum value="0x8252" name="GL_LOSE_CONTEXT_ON_RESET" group="ResetNotificationStrategy"/>
+         <enum value="0x8252" name="GL_LOSE_CONTEXT_ON_RESET_ARB"/>
+         <enum value="0x8252" name="GL_LOSE_CONTEXT_ON_RESET_EXT"/>
+         <enum value="0x8252" name="GL_LOSE_CONTEXT_ON_RESET_KHR"/>
+@@ -2125,7 +2125,7 @@
+         <enum value="0x8260" name="GL_UNDEFINED_VERTEX"/>
+         <enum value="0x8260" name="GL_UNDEFINED_VERTEX_EXT"/>
+         <enum value="0x8260" name="GL_UNDEFINED_VERTEX_OES"/>
+-        <enum value="0x8261" name="GL_NO_RESET_NOTIFICATION"/>
++        <enum value="0x8261" name="GL_NO_RESET_NOTIFICATION" group="ResetNotificationStrategy"/>
+         <enum value="0x8261" name="GL_NO_RESET_NOTIFICATION_ARB"/>
+         <enum value="0x8261" name="GL_NO_RESET_NOTIFICATION_EXT"/>
+         <enum value="0x8261" name="GL_NO_RESET_NOTIFICATION_KHR"/>

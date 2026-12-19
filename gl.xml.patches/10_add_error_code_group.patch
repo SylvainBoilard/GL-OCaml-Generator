@@ -1,0 +1,11 @@
+--- a/gl.xml
++++ b/gl.xml
+@@ -633,7 +633,7 @@
+         <enum value="0x0506" name="GL_INVALID_FRAMEBUFFER_OPERATION" group="ErrorCode"/>
+         <enum value="0x0506" name="GL_INVALID_FRAMEBUFFER_OPERATION_EXT" group="ErrorCode"/>
+         <enum value="0x0506" name="GL_INVALID_FRAMEBUFFER_OPERATION_OES" group="ErrorCode"/>
+-        <enum value="0x0507" name="GL_CONTEXT_LOST"/>
++        <enum value="0x0507" name="GL_CONTEXT_LOST" group="ErrorCode"/>
+         <enum value="0x0507" name="GL_CONTEXT_LOST_KHR"/>
+             <unused start="0x0508" end="0x05FF" comment="Unused for ErrorCode"/>
+         <enum value="0x0600" name="GL_2D" group="FeedbackType"/>

@@ -1,0 +1,11 @@
+--- a/gl.xml
++++ b/gl.xml
+@@ -2122,7 +2122,7 @@
+         <enum value="0x825F" name="GL_VIEWPORT_INDEX_PROVOKING_VERTEX_EXT"/>
+         <enum value="0x825F" name="GL_VIEWPORT_INDEX_PROVOKING_VERTEX_NV"/>
+         <enum value="0x825F" name="GL_VIEWPORT_INDEX_PROVOKING_VERTEX_OES"/>
+-        <enum value="0x8260" name="GL_UNDEFINED_VERTEX"/>
++        <enum value="0x8260" name="GL_UNDEFINED_VERTEX" group="VertexProvokingMode"/>
+         <enum value="0x8260" name="GL_UNDEFINED_VERTEX_EXT"/>
+         <enum value="0x8260" name="GL_UNDEFINED_VERTEX_OES"/>
+         <enum value="0x8261" name="GL_NO_RESET_NOTIFICATION" group="ResetNotificationStrategy"/>

@@ -1,0 +1,27 @@
+This patch handles glGetMultisamplefv, whose output length depends on the
+selector: GL_SAMPLE_POSITION returns two floats (x and y sample location,
+cf. the glGetMultisamplefv reference page).  It adds value_for="pname" to
+the val parameter and types GL_SAMPLE_POSITION as a float payload of
+length 2.  GetMultisamplePNameNV becomes a selector group; its only
+emitted enum (GL_SAMPLE_POSITION) belongs to no other group, so no
+payload propagation is triggered.
+--- a/gl.xml
++++ b/gl.xml
+@@ -5371,7 +5371,7 @@
+         <enum value="0x8E4E" name="GL_LAST_VERTEX_CONVENTION_OES"/>
+         <enum value="0x8E4F" name="GL_PROVOKING_VERTEX" group="GetPName"/>
+         <enum value="0x8E4F" name="GL_PROVOKING_VERTEX_EXT"/>
+-        <enum value="0x8E50" name="GL_SAMPLE_POSITION" group="GetMultisamplePNameNV"/>
++        <enum value="0x8E50" name="GL_SAMPLE_POSITION" group="GetMultisamplePNameNV" value_type="float" value_length="2"/>
+         <enum value="0x8E50" name="GL_SAMPLE_POSITION_NV"/>
+         <enum value="0x8E50" name="GL_SAMPLE_LOCATION_ARB" alias="GL_SAMPLE_POSITION" group="GetMultisamplePNameNV"/>
+         <enum value="0x8E50" name="GL_SAMPLE_LOCATION_NV" alias="GL_SAMPLE_POSITION_NV"/>
+@@ -14320,7 +14320,7 @@
+             <proto>void <name>glGetMultisamplefv</name></proto>
+             <param group="GetMultisamplePNameNV"><ptype>GLenum</ptype> <name>pname</name></param>
+             <param><ptype>GLuint</ptype> <name>index</name></param>
+-            <param len="COMPSIZE(pname)"><ptype>GLfloat</ptype> *<name>val</name></param>
++            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLfloat</ptype> *<name>val</name></param>
+         </command>
+         <command>
+             <proto>void <name>glGetMultisamplefvNV</name></proto>

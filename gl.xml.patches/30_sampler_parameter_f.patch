@@ -1,8 +1,16 @@
+This patch types the SamplerParameterF enums (value_type="float") and adds
+value_for="pname" to the output parameter of glGetSamplerParameterfv and to
+the input parameters of glSamplerParameterf / glSamplerParameterfv.
+
+For the vectorial variant, the params array length and element type depend
+on the runtime value of pname; the generated stubs copy the OCaml array to
+a C array whose length is looked up from the selector (value_length) and
+checked against the OCaml array length.
 --- a/gl.xml
 +++ b/gl.xml
 @@ -2807,13 +2807,13 @@
              <unused start="0x84FB" end="0x84FC" vendor="NV"/>
-         <enum value="0x84FD" name="GL_MAX_TEXTURE_LOD_BIAS" group="GetPName"/>
+         <enum value="0x84FD" name="GL_MAX_TEXTURE_LOD_BIAS" group="GetPName" value_type="float"/>
          <enum value="0x84FD" name="GL_MAX_TEXTURE_LOD_BIAS_EXT"/>
 -        <enum value="0x84FE" name="GL_TEXTURE_MAX_ANISOTROPY" group="SamplerParameterF,TextureParameterName"/>
 +        <enum value="0x84FE" name="GL_TEXTURE_MAX_ANISOTROPY" group="SamplerParameterF,TextureParameterName" value_type="float"/>
@@ -25,7 +33,7 @@
          </command>
          <command>
              <proto>void <name>glGetSamplerParameteriv</name></proto>
-@@ -22957,7 +22957,7 @@
+@@ -22957,13 +22957,13 @@
              <proto>void <name>glSamplerParameterf</name></proto>
              <param class="sampler"><ptype>GLuint</ptype> <name>sampler</name></param>
              <param group="SamplerParameterF"><ptype>GLenum</ptype> <name>pname</name></param>
@@ -34,3 +42,10 @@
          </command>
          <command>
              <proto>void <name>glSamplerParameterfv</name></proto>
+             <param class="sampler"><ptype>GLuint</ptype> <name>sampler</name></param>
+             <param group="SamplerParameterF"><ptype>GLenum</ptype> <name>pname</name></param>
+-            <param len="COMPSIZE(pname)">const <ptype>GLfloat</ptype> *<name>param</name></param>
++            <param len="COMPSIZE(pname)" value_for="pname">const <ptype>GLfloat</ptype> *<name>param</name></param>
+         </command>
+         <command>
+             <proto>void <name>glSamplerParameteri</name></proto>

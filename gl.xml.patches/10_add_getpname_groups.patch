@@ -1,14 +1,5 @@
 --- a/gl.xml
 +++ b/gl.xml
-@@ -633,7 +633,7 @@
-         <enum value="0x0506" name="GL_INVALID_FRAMEBUFFER_OPERATION" group="ErrorCode"/>
-         <enum value="0x0506" name="GL_INVALID_FRAMEBUFFER_OPERATION_EXT" group="ErrorCode"/>
-         <enum value="0x0506" name="GL_INVALID_FRAMEBUFFER_OPERATION_OES" group="ErrorCode"/>
--        <enum value="0x0507" name="GL_CONTEXT_LOST"/>
-+        <enum value="0x0507" name="GL_CONTEXT_LOST" group="GetPName"/>
-         <enum value="0x0507" name="GL_CONTEXT_LOST_KHR"/>
-             <unused start="0x0508" end="0x05FF" comment="Unused for ErrorCode"/>
-         <enum value="0x0600" name="GL_2D" group="FeedbackType"/>
 @@ -1985,7 +1985,7 @@
          <enum value="0x821F" name="GL_BUFFER_IMMUTABLE_STORAGE_EXT"/>
          <enum value="0x8220" name="GL_BUFFER_STORAGE_FLAGS" group="BufferPNameARB"/>
@@ -27,15 +18,6 @@
          <enum value="0x8243" name="GL_DEBUG_NEXT_LOGGED_MESSAGE_LENGTH_ARB"/>
          <enum value="0x8243" name="GL_DEBUG_NEXT_LOGGED_MESSAGE_LENGTH_KHR"/>
          <enum value="0x8244" name="GL_DEBUG_CALLBACK_FUNCTION" group="GetPointervPName"/>
-@@ -2077,7 +2077,7 @@
-         <enum value="0x8251" name="GL_DEBUG_TYPE_OTHER" group="DebugType"/>
-         <enum value="0x8251" name="GL_DEBUG_TYPE_OTHER_ARB"/>
-         <enum value="0x8251" name="GL_DEBUG_TYPE_OTHER_KHR"/>
--        <enum value="0x8252" name="GL_LOSE_CONTEXT_ON_RESET"/>
-+        <enum value="0x8252" name="GL_LOSE_CONTEXT_ON_RESET" group="GetPName"/>
-         <enum value="0x8252" name="GL_LOSE_CONTEXT_ON_RESET_ARB"/>
-         <enum value="0x8252" name="GL_LOSE_CONTEXT_ON_RESET_EXT"/>
-         <enum value="0x8252" name="GL_LOSE_CONTEXT_ON_RESET_KHR"/>
 @@ -2093,7 +2093,7 @@
          <enum value="0x8255" name="GL_UNKNOWN_CONTEXT_RESET_ARB"/>
          <enum value="0x8255" name="GL_UNKNOWN_CONTEXT_RESET_EXT"/>
@@ -45,16 +27,7 @@
          <enum value="0x8256" name="GL_RESET_NOTIFICATION_STRATEGY_ARB"/>
          <enum value="0x8256" name="GL_RESET_NOTIFICATION_STRATEGY_EXT"/>
          <enum value="0x8256" name="GL_RESET_NOTIFICATION_STRATEGY_KHR"/>
-@@ -2122,14 +2122,14 @@
-         <enum value="0x825F" name="GL_VIEWPORT_INDEX_PROVOKING_VERTEX_EXT"/>
-         <enum value="0x825F" name="GL_VIEWPORT_INDEX_PROVOKING_VERTEX_NV"/>
-         <enum value="0x825F" name="GL_VIEWPORT_INDEX_PROVOKING_VERTEX_OES"/>
--        <enum value="0x8260" name="GL_UNDEFINED_VERTEX"/>
-+        <enum value="0x8260" name="GL_UNDEFINED_VERTEX" group="GetPName"/>
-         <enum value="0x8260" name="GL_UNDEFINED_VERTEX_EXT"/>
-         <enum value="0x8260" name="GL_UNDEFINED_VERTEX_OES"/>
--        <enum value="0x8261" name="GL_NO_RESET_NOTIFICATION"/>
-+        <enum value="0x8261" name="GL_NO_RESET_NOTIFICATION" group="GetPName"/>
+@@ -2129,7 +2129,7 @@
          <enum value="0x8261" name="GL_NO_RESET_NOTIFICATION_ARB"/>
          <enum value="0x8261" name="GL_NO_RESET_NOTIFICATION_EXT"/>
          <enum value="0x8261" name="GL_NO_RESET_NOTIFICATION_KHR"/>
