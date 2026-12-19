@@ -71,6 +71,20 @@ let monomorphic_payload = function
   | Int64 | Array Int64 -> Some "int64"
   | _ -> None
 
+(* Plain (non-selector) parameter of a propagated payload group: the
+   parameter type carries a phantom payload so that enums carrying one
+   still typecheck.  The C stub is unchanged: enum constructors remain
+   immediate integers at runtime, the payload exists only at type level. *)
+let propagated_param_type payload_groups caml_type =
+  match caml_type with
+  | Enum g | Array (Enum g) | List (Enum g) when List.mem g payload_groups ->
+     (match caml_type with
+      | Enum g -> Some (sprintf "([`%s] * 'a) enum" g)
+      | Array (Enum g) -> Some (sprintf "([`%s] * 'a) enum array" g)
+      | List (Enum g) -> Some (sprintf "([`%s] * 'a) enum list" g)
+      | _ -> None)
+  | _ -> None
+
 let get_length param exp_in_params imp_in_params = match param.length with
   | None -> failwith "get_length: parameter has no length"
   | Some length ->
@@ -274,7 +288,52 @@ enum gl_value_type
 
 " (string_of_api api) version (get_gl_include_file_name api version)
 
-let emit_caml_types caml_out buffer types enums_sorted_by_value =
+(* Payload groups: groups whose enums carry a payload in the OCaml GADT.
+   Seeds are the "value_for" selector groups; the payload then propagates
+   transitively to any group sharing an enum with a payload group, but only
+   to groups actually used in "plain" (non-selector) command parameters —
+   groups used solely as value_group payloads are unaffected.  Commands
+   using a propagated group in a plain parameter are emitted with a
+   phantom payload ([<G] * 'a) enum so that existing calls still typecheck;
+   the payload has no runtime representation (enum constructors are
+   immediate integers). *)
+let compute_payload_groups commands_by_name enums_by_name selector_groups =
+  let plain_groups =
+    Hashtbl.fold (fun _ command acc ->
+        List.fold_left (fun acc param ->
+            let is_selector =
+              List.exists (fun other -> other.value_for = Some param.pname) command.params
+            in
+            match param.caml_type, is_selector with
+            | (Enum g | Array (Enum g) | List (Enum g)), false when not (List.mem g acc) -> g :: acc
+            | _ -> acc
+          ) acc command.params
+      ) commands_by_name []
+  in
+  let payload = Hashtbl.create 256 in
+  List.iter (fun g -> Hashtbl.replace payload g true) selector_groups;
+  let changed = ref true in
+  while !changed do
+    changed := false;
+    Hashtbl.iter (fun _ enum ->
+        let has_payload =
+          enum.value_group <> None || enum.value_type <> None
+          || List.exists (fun g -> Hashtbl.mem payload g) enum.groups
+        in
+        if has_payload then
+          List.iter (fun g ->
+              if List.mem g plain_groups && not (Hashtbl.mem payload g) then (
+                Hashtbl.replace payload g true;
+                changed := true
+              )
+            ) enum.groups
+      ) enums_by_name
+  done;
+  let payload_groups = Hashtbl.fold (fun g _ acc -> g :: acc) payload [] in
+  let propagated = List.filter (fun g -> not (List.mem g selector_groups)) payload_groups in
+  payload_groups, propagated
+
+let emit_caml_types caml_out buffer types enums_sorted_by_value selector_groups payload_groups =
   Buffer.clear buffer;
   bprintf buffer "type ('a, 'b) pointer =
   | Memory of ('a, 'b, c_layout) Genarray.t
@@ -285,36 +344,37 @@ let emit_caml_types caml_out buffer types enums_sorted_by_value =
   bprintf buffer "\ntype 'k enum =\n";
   List.iter (fun enum ->
       let variant_type = sprintf "[<`%s]" (String.concat "|`" enum.groups) in
+      let is_selector = List.exists (fun g -> List.mem g selector_groups) enum.groups in
+      let is_propagated = List.exists (fun g -> List.mem g payload_groups) enum.groups in
       match enum.value_group, enum.value_type with
-      | None, None -> bprintf buffer "  | %s : %s enum\n" (to_pascal_case enum.ename) variant_type
       | Some value_group, _ -> bprintf buffer "  | %s : (%s * [`%s] enum) enum\n" (to_pascal_case enum.ename) variant_type value_group
       | None, Some value_type -> bprintf buffer "  | %s : (%s * %s) enum\n" (to_pascal_case enum.ename) variant_type value_type
+      | None, None when is_selector ->
+         (* Enums of a "value_for" selector group without an explicit
+            attribute default to an int payload, like the gl_enums_value_type
+            C table, so that they can be passed to selector parameters. *)
+         bprintf buffer "  | %s : (%s * int) enum\n" (to_pascal_case enum.ename) variant_type
+      | None, None when is_propagated ->
+         (* Enums that only belong to propagated (non-selector) groups carry
+            a unit payload: it is a phantom marker with no meaning, it only
+            lets plain parameters of propagated groups typecheck.  Selector
+            enums keep a real payload, hence the case order above. *)
+         bprintf buffer "  | %s : (%s * unit) enum\n" (to_pascal_case enum.ename) variant_type
+      | None, None -> bprintf buffer "  | %s : %s enum\n" (to_pascal_case enum.ename) variant_type
     ) enums_sorted_by_value;
   bprintf buffer "\n";
   Buffer.output_buffer caml_out buffer
 
-let emit_c_glenums_translation_table c_out buffer enums_sorted_by_value selector_groups =
+let emit_c_glenums_translation_table c_out buffer enums_sorted_by_value =
   Buffer.clear buffer;
   bprintf buffer "const GLenum gl_enums[] = {\n";
   List.iter (fun enum -> bprintf buffer "    %s, // %s\n" enum.ename enum.value) enums_sorted_by_value;
   bprintf buffer "};\n\n";
-  (* Enums belonging to a group used as a "value_for" selector must carry an
-     explicit value_type (or value_group): without it their constructor in the
-     OCaml GADT has no payload and cannot be passed to the selector parameter.
-     There is no default for them. *)
-  let missing =
-    List.filter (fun enum ->
-        enum.value_group = None && enum.value_type = None
-        && List.exists (fun group -> List.mem group selector_groups) enum.groups)
-      enums_sorted_by_value
-  in
-  if missing <> [] then
-    failwith (sprintf "%d enum(s) used as \"value_for\" selectors have neither value_type nor value_group: %s"
-                (List.length missing)
-                (String.concat ", " (List.map (fun enum -> enum.ename) missing)));
   (* Type of the payload selected by each enum when it is used as a
      "value_for" selector.  This table is parallel to gl_enums, so the type
-     of a selector s is gl_enums_value_type[Int_val(s)]. *)
+     of a selector s is gl_enums_value_type[Int_val(s)].  Enums without an
+     explicit attribute default to Int, like their OCaml constructor in
+     emit_caml_types. *)
   bprintf buffer "const enum gl_value_type gl_enums_value_type[] = {\n";
   List.iter (fun enum ->
       let value_type = match enum.value_group, enum.value_type with
@@ -436,7 +496,7 @@ static int COMPSIZE(...)
 let emit_caml_function
       caml_out command
       exp_in_params all_explicit_outputs
-      needs_byte_version needs_block_allocation =
+      needs_byte_version needs_block_allocation payload_groups =
   let function_type = match exp_in_params with
     | [] -> "unit"
     | _ ->
@@ -458,7 +518,10 @@ let emit_caml_function
              let ref_param = List.find (fun other -> other.value_for = Some param.pname) command.params in
              let payload = match monomorphic_payload ref_param.caml_type with Some t -> t | None -> "'a" in
              sprintf "%s:([`%s] * %s) enum" (replace_if_reserved_caml_word param.pname) gl_group payload
-           ) else sprintf "%s:%s" (replace_if_reserved_caml_word param.pname) (string_of_caml_type param.caml_type)
+           ) else
+             match propagated_param_type payload_groups param.caml_type with
+             | Some t -> sprintf "%s:%s" (replace_if_reserved_caml_word param.pname) t
+             | None -> sprintf "%s:%s" (replace_if_reserved_caml_word param.pname) (string_of_caml_type param.caml_type)
          ) exp_in_params
        |> String.concat " -> "
   in
@@ -683,7 +746,7 @@ let partition_params_exp_imp params =
       List.for_all (fun other -> other.length <> Some param.pname) params
     ) params
 
-let emit_functions caml_out c_out buffer commands_by_name =
+let emit_functions caml_out c_out buffer commands_by_name payload_groups =
   Hashtbl.to_seq_values commands_by_name
   |> List.of_seq
   |> List.sort (fun c1 c2 -> String.compare c1.proto.pname c2.proto.pname)
@@ -714,7 +777,7 @@ let emit_functions caml_out c_out buffer commands_by_name =
          else
            emit_caml_function caml_out command
              exp_in_params all_explicit_outputs
-             needs_byte_version needs_block_allocation;
+             needs_byte_version needs_block_allocation payload_groups;
          let override_c_filename = sprintf "overrides/%s.c" command.proto.pname in
          if Sys.file_exists override_c_filename then (
            output_file c_out override_c_filename;
@@ -764,32 +827,40 @@ let () =
   let buffer = Buffer.create 4087 in
   emit_caml_header caml_out api version;
   emit_c_header c_out api version;
-  let () =
-    let enums_sorted_by_value =
-      Hashtbl.to_seq_values enums_by_name
-      |> Seq.map (fun enum -> int_of_string enum.value, enum)
-      |> List.of_seq
-      |> List.sort (fun e1 e2 -> fst e1 - fst e2)
-      |> List.map snd
-    in
-    emit_caml_types caml_out buffer types enums_sorted_by_value;
-    let selector_groups =
-      Hashtbl.fold (fun _ command acc ->
-          List.fold_left (fun acc param ->
-              match param.value_for with
-              | None -> acc
-              | Some ref_pname ->
-                 (match List.find_opt (fun p -> p.pname = ref_pname) command.params with
-                  | Some { caml_type = Enum group; _ } when not (List.mem group acc) -> group :: acc
-                  | _ -> acc))
-            acc command.params)
-        commands_by_name []
-    in
-    emit_c_glenums_translation_table c_out buffer enums_sorted_by_value selector_groups
+  let enums_sorted_by_value =
+    Hashtbl.to_seq_values enums_by_name
+    |> Seq.map (fun enum -> int_of_string enum.value, enum)
+    |> List.of_seq
+    |> List.sort (fun e1 e2 -> fst e1 - fst e2)
+    |> List.map snd
   in
+  let selector_groups =
+    Hashtbl.fold (fun _ command acc ->
+        List.fold_left (fun acc param ->
+            match param.value_for with
+            | None -> acc
+            | Some ref_pname ->
+               (match List.find_opt (fun p -> p.pname = ref_pname) command.params with
+                | Some { caml_type = Enum group; _ } when not (List.mem group acc) -> group :: acc
+                | _ -> acc))
+          acc command.params)
+      commands_by_name []
+  in
+  let payload_groups, propagated_groups =
+    compute_payload_groups commands_by_name enums_by_name selector_groups
+  in
+  (* Note on propagated groups: these are not selector groups, but they
+     receive a payload by propagation (enum shared with a payload group).
+     If this list ever grows unexpectedly, inspect the newly shared enums. *)
+  if propagated_groups <> [] then
+    warn_at "gl.xml" 0 "Payload propagated to %d non-selector groups: %s"
+      (List.length propagated_groups)
+      (String.concat ", " (List.sort String.compare propagated_groups));
+  emit_caml_types caml_out buffer types enums_sorted_by_value selector_groups payload_groups;
+  emit_c_glenums_translation_table c_out buffer enums_sorted_by_value;
   Buffer.reset buffer;
   emit_c_static_functions c_out;
-  emit_functions caml_out c_out buffer commands_by_name;
+  emit_functions caml_out c_out buffer commands_by_name payload_groups;
   close_out caml_out;
   close_out c_out;
   eprintf "Generated in %.6f seconds (CPU time).\n%!" (Sys.time ())
