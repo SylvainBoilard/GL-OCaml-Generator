@@ -33,7 +33,8 @@ type param = {
     line: int;
   }
 
-let caml_type_of_param gl_type gl_group gl_class length =
+let caml_type_of_param gl_type gl_group gl_class length value_for =
+  let has_value_for = value_for <> None in
   match gl_type with
   | _ when gl_class = Some "pointer" -> Type "pointer"
   | _ when gl_class <> None && String.ends_with ~suffix:"*" gl_type && length <> Some "1" -> Array (Type (Option.get gl_class))
@@ -50,6 +51,7 @@ let caml_type_of_param gl_type gl_group gl_class length =
   | "GLfloat" | "GLdouble" -> Float
   | "GLfloat *" when length = Some "1" -> Float
   | "GLfloat *" -> Array Float
+  | "const GLfloat *" when has_value_for -> Array Float
   | "const GLfloat *" -> Bigarray ("float", "float32_elt")
   | "GLint" | "GLuint" | "GLsizei" | "GLintptr" | "GLsizeiptr" -> Int
   | "GLint64" | "GLuint64" -> Int64
@@ -57,8 +59,11 @@ let caml_type_of_param gl_type gl_group gl_class length =
   | "GLint *" | "GLuint *" | "GLsizei *" -> Array Int
   | "GLint64 *" | "GLuint64 *" when length = Some "1" -> Int64
   | "GLint64 *" | "GLuint64 *" -> Array Int64
+  | "const GLint *" | "const GLuint *" when has_value_for -> Array Int
   | "const GLint *" | "const GLuint *" -> Bigarray ("int32", "int32_elt")
+  | "const GLint64 *" | "const GLuint64 *" when has_value_for -> Array Int64
   | "const GLint64 *" | "const GLuint64 *" -> Bigarray ("int64", "int64_elt")
+  | "const GLsizei *" when has_value_for -> Array Int
   | "const GLsizei *" -> Bigarray ("nativeint", "nativeint_elt")
   | "const void *" -> Bigarray ("'typ", "'kind")
   | "GLbitfield" when gl_group <> None -> List (Enum (Option.get gl_group))
@@ -204,7 +209,7 @@ let load filename =
            |> List.filter_map (fun (n, o) -> Option.map (fun o -> Printf.sprintf "%s: \"%s\"" n o) o)
            |> String.concat ", "
            |> warn "Found parameter \"%s\" with more than one attribute among group, class or kind (%s)." pname;
-         let caml_type = caml_type_of_param gl_type gl_group gl_class length in
+         let caml_type = caml_type_of_param gl_type gl_group gl_class length value_for in
          { pname; gl_type; caml_type; length; value_for; line }
       | `Data str when data_is_name && pname = "" -> aux depth gl_type str true
       | `Data str when data_is_name ->

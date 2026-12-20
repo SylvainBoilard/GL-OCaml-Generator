@@ -118,7 +118,7 @@ let get_length param exp_in_params imp_in_params = match param.length with
            else length
      end
 
-let c_array_of_caml_array param exp_in_params imp_in_params buffer =
+let c_array_of_caml_array command param exp_in_params imp_in_params buffer =
   let gl_type =
     let open String in
     if starts_with ~prefix:"const " param.gl_type && ends_with ~suffix:" *" param.gl_type
@@ -128,14 +128,32 @@ let c_array_of_caml_array param exp_in_params imp_in_params buffer =
     else failwith "c_array_of_caml_array: could not deduce element type"
   in
   let pname = replace_if_reserved_c_word param.pname in
+  let length = get_length param exp_in_params imp_in_params in
+  (* Array inputs with a "value_for" attribute: the OCaml array length must
+     match the length looked up from the selector (value_length), and
+     polymorphic (int) elements are converted according to the runtime value
+     type of the selector (looked up by emit_c_function before the copies).
+     Monomorphic (float, bool, int64) elements use their direct conversion. *)
+  let length_expr, index_type, prologue = match param.value_for with
+    | Some _ ->
+       let length_var = sprintf "%s_length" pname in
+       (length_var, "size_t",
+        sprintf "    const size_t %s = %s;\n    if (Wosize_val(%s) != %s)\n        caml_invalid_argument(\"GL: %s: array length does not match the value_for selector\");\n"
+          length_var length pname length_var command.proto.pname)
+    | None -> (length, "int", "")
+  in
   let element = match param.caml_type with
     | Array Float -> sprintf "Double_array_field(%s, i)" pname
-    | Array inner_caml_type -> c_value_of_caml_value (sprintf "Field(%s, i)" pname) inner_caml_type
+    | Array inner_caml_type ->
+       (match param.value_for, monomorphic_payload param.caml_type with
+        | Some _, None ->
+           sprintf "C_value_by_type_i(%s_type, Field(%s, i))" pname pname
+        | _ -> c_value_of_caml_value (sprintf "Field(%s, i)" pname) inner_caml_type)
     | _ -> failwith "c_array_of_caml_array: not an array"
   in
-  let length = get_length param exp_in_params imp_in_params in
-  bprintf buffer "    %s %s_array[%s];\n" gl_type pname length;
-  bprintf buffer "    for (int i = 0; i < %s; ++i)\n" length;
+  bprintf buffer "%s" prologue;
+  bprintf buffer "    %s %s_array[%s];\n" gl_type pname length_expr;
+  bprintf buffer "    for (%s i = 0; i < %s; ++i)\n" index_type length_expr;
   bprintf buffer "        %s_array[i] = %s;\n" pname element
 
 let caml_array_of_c_array param exp_in_params imp_in_params command buffer =
@@ -652,21 +670,26 @@ let emit_c_function
            bprintf buffer "    const %s %s = %s;\n" param.gl_type pname expr
         | None -> failwith (sprintf "input parameter %s is implicit but no other parameter relates to it" pname)
       ) imp_in_params;
-    List.iter (fun param ->
-        match param.caml_type with
-        | Array _ -> c_array_of_caml_array param exp_in_params imp_in_params buffer
-        | _ -> ()
-      ) exp_in_params;
     (* For input parameters with a "value_for" attribute, look up the value
-       type of the referenced selector once, before the call. *)
+       type of the referenced selector once, before the call.  This must
+       happen before the array copies below, which convert polymorphic
+       elements with C_value_by_type_i. *)
     List.iter (fun param ->
-        match param.value_for with
-        | Some ref_pname ->
+        match param.value_for, param.caml_type with
+        (* Monomorphic array inputs convert each element directly and pass
+           the copied C array to the call: no runtime lookup is needed. *)
+        | Some _, Array _ when monomorphic_payload param.caml_type <> None -> ()
+        | Some ref_pname, _ ->
            let pname = replace_if_reserved_c_word param.pname in
            let ref_param = List.find (fun p -> p.pname = ref_pname) command.params in
            bprintf buffer "    const enum gl_value_type %s_type = gl_enums_value_type[Int_val(%s)];\n"
              pname (replace_if_reserved_c_word ref_param.pname)
-        | None -> ()
+        | None, _ -> ()
+      ) exp_in_params;
+    List.iter (fun param ->
+        match param.caml_type with
+        | Array _ -> c_array_of_caml_array command param exp_in_params imp_in_params buffer
+        | _ -> ()
       ) exp_in_params;
     List.iter (fun param -> prepare_c_output param exp_in_params imp_in_params buffer) output_params;
     if command.proto.caml_type = Unit
@@ -682,20 +705,25 @@ let emit_c_function
             | _ -> "&" ^ pname
           else if List.memq param imp_in_params then
             replace_if_reserved_c_word pname
-          else if param.value_for = None then
-            c_value_of_caml_value pname param.caml_type
-          else
-            (* The type of the value depends on the referenced "value_for"
-               selector at runtime: convert with C_value_by_type_i (integer
-               variants; a float payload is rejected) or C_value_by_type_f
-               (float variants). *)
-            let is_float = match param.gl_type with
-              | "GLfloat" | "GLdouble" | "GLclampf" | "GLclampd" -> true
-              | _ -> false
-            in
-            sprintf "(%s)C_value_by_type_%s(%s_type, %s)"
-              param.gl_type (if is_float then "f" else "i") pname pname
-        ) command.params
+          else (match param.caml_type with
+              (* Array inputs are copied to a local C array by
+                 c_array_of_caml_array (which handles "value_for"
+                 element conversion); always pass that copy. *)
+              | Array _ -> pname ^ "_array"
+              | _ when param.value_for = None ->
+                 c_value_of_caml_value pname param.caml_type
+              | _ ->
+                 (* The type of the value depends on the referenced "value_for"
+                    selector at runtime: convert with C_value_by_type_i (integer
+                    variants; a float payload is rejected) or C_value_by_type_f
+                    (float variants). *)
+                 let is_float = match param.gl_type with
+                   | "GLfloat" | "GLdouble" | "GLclampf" | "GLclampd" -> true
+                   | _ -> false
+                 in
+                 sprintf "(%s)C_value_by_type_%s(%s_type, %s)"
+                   param.gl_type (if is_float then "f" else "i") pname pname))
+        command.params
       |> String.concat ", "
     in
     bprintf buffer "%s);\n" call_params;
