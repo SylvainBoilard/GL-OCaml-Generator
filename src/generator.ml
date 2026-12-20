@@ -23,13 +23,13 @@ let rec string_of_caml_type = function
   | Float -> "float"
   | String -> "string"
   | Int64 -> "int64"
-  | Type "pointer" -> "('a, 'b) pointer"
+  | Type "pointer" -> "('typ, 'kind) pointer"
   | Type gl_class -> gl_class
   | Enum gl_group -> sprintf "[`%s] enum" gl_group
   | List ml_type -> string_of_caml_type ml_type ^ " list"
   | Array ml_type -> string_of_caml_type ml_type ^ " array"
   | Bigarray (t, elt) -> sprintf "(%s, %s, c_layout) Genarray.t" t elt
-  | Unimplemented -> "'z"
+  | Unimplemented -> "'unkn"
 
 let c_value_of_caml_value value = function
   | Unit -> failwith "c_value_of_caml_value: unit value"
@@ -74,14 +74,20 @@ let monomorphic_payload = function
 (* Plain (non-selector) parameter of a propagated payload group: the
    parameter type carries a phantom payload so that enums carrying one
    still typecheck.  The C stub is unchanged: enum constructors remain
-   immediate integers at runtime, the payload exists only at type level. *)
-let propagated_param_type payload_groups caml_type =
+   immediate integers at runtime, the payload exists only at type level.
+   Each such parameter gets its own fresh type variable (from
+   fresh_type_var): sharing the "value_for" variable 'a would wrongly
+   unify the phantom payload with the selector payload in commands that
+   take both kinds of parameters.  ('_ would be ideal but OCaml rejects
+   it in external declarations.) *)
+let propagated_param_type payload_groups fresh_type_var caml_type =
   match caml_type with
   | Enum g | Array (Enum g) | List (Enum g) when List.mem g payload_groups ->
+     let type_var = fresh_type_var () in
      (match caml_type with
-      | Enum g -> Some (sprintf "([`%s] * 'a) enum" g)
-      | Array (Enum g) -> Some (sprintf "([`%s] * 'a) enum array" g)
-      | List (Enum g) -> Some (sprintf "([`%s] * 'a) enum list" g)
+      | Enum g -> Some (sprintf "([`%s] * %s) enum" g type_var)
+      | Array (Enum g) -> Some (sprintf "([`%s] * %s) enum array" g type_var)
+      | List (Enum g) -> Some (sprintf "([`%s] * %s) enum list" g type_var)
       | _ -> None)
   | _ -> None
 
@@ -310,6 +316,24 @@ let compute_payload_groups commands_by_name enums_by_name selector_groups =
           ) acc command.params
       ) commands_by_name []
   in
+  (* Selector groups also used in plain parameters (no "value_for"
+     attribute refers to them in that command): these commands likely
+     miss a "value_for" attribute in the registry.  Warn so that such
+     omissions can be detected and fixed. *)
+  Hashtbl.iter (fun _ command ->
+      List.iter (fun param ->
+          let is_used_as_selector =
+            List.exists (fun other -> other.value_for = Some param.pname) command.params
+          in
+          match param.caml_type, is_used_as_selector with
+          | (Enum g | Array (Enum g) | List (Enum g)), false
+               when List.mem g selector_groups ->
+             warn_at "gl.xml" command.proto.line
+               "Selector group \"%s\" is used without \"value_for\" in: %s."
+               g command.proto.pname
+          | _ -> ()
+        ) command.params
+    ) commands_by_name;
   let payload = Hashtbl.create 256 in
   List.iter (fun g -> Hashtbl.replace payload g true) selector_groups;
   let changed = ref true in
@@ -335,8 +359,10 @@ let compute_payload_groups commands_by_name enums_by_name selector_groups =
 
 let emit_caml_types caml_out buffer types enums_sorted_by_value selector_groups payload_groups =
   Buffer.clear buffer;
-  bprintf buffer "type ('a, 'b) pointer =
-  | Memory of ('a, 'b, c_layout) Genarray.t
+  (* 'typ/'kind rather than 'a/'b: see caml_type_of_param, these variables
+     must not collide with the "value_for" payload variables. *)
+  bprintf buffer "type ('typ, 'kind) pointer =
+  | Memory of ('typ, 'kind, c_layout) Genarray.t
   | Offset of int
 
 ";
@@ -497,6 +523,33 @@ let emit_caml_function
       caml_out command
       exp_in_params all_explicit_outputs
       needs_byte_version needs_block_allocation payload_groups =
+  (* Type variables are shared by all the parameters linked to the same
+     "value_for" selector: the selector parameter itself, the parameters
+     carrying a "value_for" attribute that references it, and the outputs
+     converted according to it.  Each distinct selector gets its own fresh
+     variable, assigned when first encountered while emitting the signature,
+     so that variables appear in order ('a, 'b, ...) without gaps.  This
+     also means commands with several different "value_for" attributes no
+     longer unify their payloads.  Propagated (phantom payload) parameters
+     draw fresh variables from the same counter, so no two independent
+     payloads are ever unified.  Monomorphic groups (float, bool, int64)
+     have a concrete payload type and consume no variable. *)
+  let counter = ref 0 in
+  let fresh_type_var () =
+    incr counter;
+    if !counter <= 26
+    then sprintf "'%c" (Char.chr (Char.code 'a' + !counter - 1))
+    else sprintf "'v%d" !counter
+  in
+  let value_for_vars = Hashtbl.create 8 in
+  let value_for_var selector_pname =
+    match Hashtbl.find_opt value_for_vars selector_pname with
+    | Some var -> var
+    | None ->
+       let var = fresh_type_var () in
+       Hashtbl.add value_for_vars selector_pname var;
+       var
+  in
   let function_type = match exp_in_params with
     | [] -> "unit"
     | _ ->
@@ -504,22 +557,32 @@ let emit_caml_function
            if param.caml_type = Unimplemented then
              warn_at "gl.xml" param.line "No OCaml replacement for parameter \"%s\" of type \"%s\" in command %s."
                param.pname param.gl_type command.proto.pname;
-           if param.value_for <> None
-           (* FIXME: if a function has several parameters with different "value_for"
-              attributes, we need to emit 'a, then 'b, then 'c and so on. *)
-           then
+           if param.value_for <> None then
              (* Monomorphic variants (fv, bool, int64) have a concrete
-                payload type; only the int variant is polymorphic. *)
+                payload type; only the int variant is polymorphic.
+                Array inputs keep their array shape: the stub copies them
+                to a C array whose length is looked up from the selector. *)
+             let selector_pname = Option.get param.value_for in
+             let payload_type suffix =
+               match monomorphic_payload param.caml_type with
+               | Some t -> t ^ suffix
+               | None -> value_for_var selector_pname ^ suffix
+             in
              sprintf "%s:%s" (replace_if_reserved_caml_word param.pname)
-               (match monomorphic_payload param.caml_type with Some t -> t | None -> "'a")
-           else if List.exists (fun other -> other.value_for = Some param.pname) command.params
-           then (
+               (match param.caml_type with
+                | Array _ -> payload_type " array"
+                | _ -> payload_type "")
+           else if List.exists (fun other -> other.value_for = Some param.pname) command.params then
              let[@warning "-8"] Enum gl_group = param.caml_type in
              let ref_param = List.find (fun other -> other.value_for = Some param.pname) command.params in
-             let payload = match monomorphic_payload ref_param.caml_type with Some t -> t | None -> "'a" in
+             let payload =
+               match monomorphic_payload ref_param.caml_type with
+               | Some t -> t
+               | None -> value_for_var param.pname
+             in
              sprintf "%s:([`%s] * %s) enum" (replace_if_reserved_caml_word param.pname) gl_group payload
-           ) else
-             match propagated_param_type payload_groups param.caml_type with
+           else
+             match propagated_param_type payload_groups fresh_type_var param.caml_type with
              | Some t -> sprintf "%s:%s" (replace_if_reserved_caml_word param.pname) t
              | None -> sprintf "%s:%s" (replace_if_reserved_caml_word param.pname) (string_of_caml_type param.caml_type)
          ) exp_in_params
@@ -535,15 +598,15 @@ let emit_caml_function
            if param.value_for = None then
              string_of_caml_type param.caml_type
            else
+             let selector_pname = Option.get param.value_for in
+             let payload_type suffix =
+               match monomorphic_payload param.caml_type with
+               | Some t -> t ^ suffix
+               | None -> value_for_var selector_pname ^ suffix
+             in
              match param.caml_type with
-             | Array _ ->
-                (match monomorphic_payload param.caml_type with
-                 | Some t -> t ^ " array"
-                 | None -> "'a array")
-             | _ ->
-                (match monomorphic_payload param.caml_type with
-                 | Some t -> t
-                 | None -> "'a")
+             | Array _ -> payload_type " array"
+             | _ -> payload_type ""
          ) all_explicit_outputs
        |> String.concat " * "
   in

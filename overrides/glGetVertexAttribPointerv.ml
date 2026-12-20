@@ -1,1 +1,1 @@
-external getVertexAttribPointerv : index:int -> pname:[`VertexAttribPointerPropertyARB] enum -> ('a, 'b) pointer = "caml_glGetVertexAttribPointerv"
+external getVertexAttribPointerv : index:int -> pname:[`VertexAttribPointerPropertyARB] enum -> ('typ, 'kind) pointer = "caml_glGetVertexAttribPointerv"

@@ -60,7 +60,7 @@ let caml_type_of_param gl_type gl_group gl_class length =
   | "const GLint *" | "const GLuint *" -> Bigarray ("int32", "int32_elt")
   | "const GLint64 *" | "const GLuint64 *" -> Bigarray ("int64", "int64_elt")
   | "const GLsizei *" -> Bigarray ("nativeint", "nativeint_elt")
-  | "const void *" -> Bigarray ("'a", "'b")
+  | "const void *" -> Bigarray ("'typ", "'kind")
   | "GLbitfield" when gl_group <> None -> List (Enum (Option.get gl_group))
   | "GLbitfield" -> List Int
   | _ -> Unimplemented
