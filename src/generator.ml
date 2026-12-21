@@ -530,9 +530,89 @@ static inline GLsizei value_length_of_selector(value selector)
     return length;
 }
 
-static int COMPSIZE(...)
+/* --- Helpers for the glGetUniform{f,i,ui}v replacement stubs (overrides/) --- */
+
+/* Number of components of one element of the given uniform type: a whole
+   matrix for matrix types (returned in column-major order), a vector for
+   vector types, one value otherwise.  Types not listed explicitly
+   (samplers, images, atomic counters) are scalar integers. */
+static inline GLsizei uniform_type_components(GLenum type)
 {
-    caml_failwith(\"COMPSIZE unimplemented.\");
+    switch (type)
+    {
+    case GL_FLOAT_VEC2: case GL_INT_VEC2:
+    case GL_UNSIGNED_INT_VEC2: case GL_BOOL_VEC2:
+        return 2;
+    case GL_FLOAT_VEC3: case GL_INT_VEC3:
+    case GL_UNSIGNED_INT_VEC3: case GL_BOOL_VEC3:
+        return 3;
+    case GL_FLOAT_VEC4: case GL_INT_VEC4:
+    case GL_UNSIGNED_INT_VEC4: case GL_BOOL_VEC4:
+        return 4;
+    case GL_FLOAT_MAT2: return 4;
+    case GL_FLOAT_MAT3: return 9;
+    case GL_FLOAT_MAT4: return 16;
+    case GL_FLOAT_MAT2x3: case GL_FLOAT_MAT3x2: return 6;
+    case GL_FLOAT_MAT2x4: case GL_FLOAT_MAT4x2: return 8;
+    case GL_FLOAT_MAT3x4: case GL_FLOAT_MAT4x3: return 12;
+    default: return 1;
+    }
+}
+
+static inline GLboolean uniform_type_is_matrix(GLenum type)
+{
+    switch (type)
+    {
+    case GL_FLOAT_MAT2: case GL_FLOAT_MAT3: case GL_FLOAT_MAT4:
+    case GL_FLOAT_MAT2x3: case GL_FLOAT_MAT2x4:
+    case GL_FLOAT_MAT3x2: case GL_FLOAT_MAT3x4:
+    case GL_FLOAT_MAT4x2: case GL_FLOAT_MAT4x3:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+/* Find the declared type of the active uniform variable at `location`.
+   Each element of an array uniform has its own location (one location per
+   element for non-matrix types), so array elements are supported; matrices
+   are only found at their base location.  Returns 1 if found, 0 otherwise. */
+static GLboolean find_active_uniform_type(GLuint program, GLint location, GLenum *type)
+{
+    GLint count = 0, bufSize = 0, i;
+    glGetProgramiv(program, GL_ACTIVE_UNIFORMS, &count);
+    if (count <= 0)
+        return 0;
+    glGetProgramiv(program, GL_ACTIVE_UNIFORM_MAX_LENGTH, &bufSize);
+    GLchar name[bufSize > 0 ? bufSize : 1];
+    for (i = 0; i < count; ++i)
+    {
+        GLsizei length;
+        GLint size, base;
+        GLenum t;
+        glGetActiveUniform(program, i, bufSize, &length, &size, &t, name);
+        base = glGetUniformLocation(program, name);
+        if (base == location
+            || (size > 1 && !uniform_type_is_matrix(t)
+                && location > base && location < base + size))
+        {
+            *type = t;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Number of values that a glGetUniform* call writes for the uniform at
+   `location`, derived from its declared type (one array element, or a
+   whole matrix).  Raises Invalid_argument with `error_message` if no
+   active uniform exists at this location. */
+static GLsizei get_uniform_count(GLuint program, GLint location, const char *error_message)
+{
+    GLenum type;
+    if (!find_active_uniform_type(program, location, &type))
+        caml_invalid_argument(error_message);
+    return uniform_type_components(type);
 }
 
 "
