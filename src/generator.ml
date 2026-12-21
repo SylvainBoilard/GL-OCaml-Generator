@@ -166,7 +166,7 @@ let caml_array_of_c_array param exp_in_params imp_in_params command buffer =
   let length = get_length param exp_in_params imp_in_params in
   if inner_caml_type = Float
   then bprintf buffer "    caml_%s_array = caml_alloc_float_array(%s);\n" pname length
-  else bprintf buffer "    caml_%s_array = caml_alloc(0, %s);\n" pname length;
+  else bprintf buffer "    caml_%s_array = caml_alloc(%s, 0);\n" pname length;
   (* Monomorphic variants (float, bool, int64) have a fixed C element type:
      their conversion does not depend on the selector, so no runtime lookup
      is needed.  Only polymorphic (int) outputs look up the value type of the
@@ -767,7 +767,7 @@ let emit_c_function
          else output_caml_value param pname
       | _ ->
          bprintf buffer "    CAMLlocal1(result_tuple);\n";
-         bprintf buffer "    result_tuple = caml_alloc(0, %d);\n" (List.length all_explicit_outputs);
+         bprintf buffer "    result_tuple = caml_alloc(%d, 0);\n" (List.length all_explicit_outputs);
          List.iteri (fun i param ->
              let value =
                if param == command.proto then
