@@ -147,7 +147,7 @@ let c_array_of_caml_array command param exp_in_params imp_in_params buffer =
     | Array inner_caml_type ->
        (match param.value_for, monomorphic_payload param.caml_type with
         | Some _, None ->
-           sprintf "C_value_by_type_i(%s_type, Field(%s, i))" pname pname
+           sprintf "C_value_by_type(%s_type, Field(%s, i))" pname pname
         | _ -> c_value_of_caml_value (sprintf "Field(%s, i)" pname) inner_caml_type)
     | _ -> failwith "c_array_of_caml_array: not an array"
   in
@@ -495,7 +495,7 @@ static inline value Val_by_type(enum gl_value_type t, GLint p)
    value type of the \"value_for\" selector.  Float and int64 payloads are
    rejected here: they are only valid with their dedicated monomorphic
    variant. */
-static inline intnat C_value_by_type_i(enum gl_value_type t, value v)
+static inline intnat C_value_by_type(enum gl_value_type t, value v)
 {
     switch (t)
     {
@@ -505,24 +505,6 @@ static inline intnat C_value_by_type_i(enum gl_value_type t, value v)
         return Bool_val(v);
     case Float:
         caml_invalid_argument(\"GL: a float payload requires a float (fv) variant\");
-    case Int64:
-        caml_invalid_argument(\"GL: an int64 payload requires an int64 (i64v) variant\");
-    default:
-        return Int_val(v);
-    }
-}
-
-/* Same, for a C float/double value. */
-static inline double C_value_by_type_f(enum gl_value_type t, value v)
-{
-    switch (t)
-    {
-    case Enum:
-        return gl_enums[Int_val(v)];
-    case Bool:
-        return Bool_val(v);
-    case Float:
-        return Double_val(v);
     case Int64:
         caml_invalid_argument(\"GL: an int64 payload requires an int64 (i64v) variant\");
     default:
@@ -765,12 +747,13 @@ let emit_c_function
     (* For input parameters with a "value_for" attribute, look up the value
        type of the referenced selector once, before the call.  This must
        happen before the array copies below, which convert polymorphic
-       elements with C_value_by_type_i. *)
+       elements with C_value_by_type. *)
     List.iter (fun param ->
         match param.value_for, param.caml_type with
-        (* Monomorphic array inputs convert each element directly and pass
-           the copied C array to the call: no runtime lookup is needed. *)
-        | Some _, Array _ when monomorphic_payload param.caml_type <> None -> ()
+        (* Monomorphic inputs (float, bool, int64 payloads) convert
+           directly and pass the value to the call: no runtime lookup is
+           needed. *)
+        | Some _, _ when monomorphic_payload param.caml_type <> None -> ()
         | Some ref_pname, _ ->
            let pname = replace_if_reserved_c_word param.pname in
            let ref_param = List.find (fun p -> p.pname = ref_pname) command.params in
@@ -804,17 +787,16 @@ let emit_c_function
               | Array _ -> pname ^ "_array"
               | _ when param.value_for = None ->
                  c_value_of_caml_value pname param.caml_type
+              | _ when monomorphic_payload param.caml_type <> None ->
+                 (* Monomorphic variant (float, bool, int64): the payload
+                    type is fixed by the signature, convert directly. *)
+                 c_value_of_caml_value pname param.caml_type
               | _ ->
-                 (* The type of the value depends on the referenced "value_for"
-                    selector at runtime: convert with C_value_by_type_i (integer
-                    variants; a float payload is rejected) or C_value_by_type_f
-                    (float variants). *)
-                 let is_float = match param.gl_type with
-                   | "GLfloat" | "GLdouble" | "GLclampf" | "GLclampd" -> true
-                   | _ -> false
-                 in
-                 sprintf "(%s)C_value_by_type_%s(%s_type, %s)"
-                   param.gl_type (if is_float then "f" else "i") pname pname))
+                 (* Polymorphic (int) variant: the type of the value depends
+                    on the referenced "value_for" selector at runtime;
+                    convert with C_value_by_type (a float or int64 payload
+                    is rejected). *)
+                 sprintf "(%s)C_value_by_type(%s_type, %s)" param.gl_type pname pname))
         command.params
       |> String.concat ", "
     in
