@@ -10,14 +10,8 @@ a C array whose length is looked up from the selector (value_length) and
 checked against the OCaml array length.
 --- a/gl.xml
 +++ b/gl.xml
-@@ -937,11 +937,11 @@
-         <enum value="0x0DF3" name="GL_SELECTION_BUFFER_POINTER" group="GetPointervPName"/>
-         <enum value="0x0DF4" name="GL_SELECTION_BUFFER_SIZE" group="GetPName"/>
-             <unused start="0x0DF5" end="0xFFFF" comment="Unused for GetPName"/>
--        <enum value="0x1000" name="GL_TEXTURE_WIDTH" group="TextureParameterName,GetTextureParameter"/>
--        <enum value="0x1001" name="GL_TEXTURE_HEIGHT" group="TextureParameterName,GetTextureParameter"/>
-+        <enum value="0x1000" name="GL_TEXTURE_WIDTH" group="TextureParameterName,GetTextureParameter" value_type="int"/>
-+        <enum value="0x1001" name="GL_TEXTURE_HEIGHT" group="TextureParameterName,GetTextureParameter" value_type="int"/>
+@@ -941,7 +941,7 @@
+         <enum value="0x1001" name="GL_TEXTURE_HEIGHT" group="TextureParameterName,GetTextureParameter"/>
          <enum value="0x1003" name="GL_TEXTURE_INTERNAL_FORMAT" group="TextureParameterName,GetTextureParameter" value_group="InternalFormat"/>
          <enum value="0x1003" name="GL_TEXTURE_COMPONENTS" group="TextureParameterName,GetTextureParameter"/>
 -        <enum value="0x1004" name="GL_TEXTURE_BORDER_COLOR" group="SamplerParameterF,GetTextureParameter,TextureParameterName"/>
@@ -40,25 +34,7 @@ checked against the OCaml array length.
              <unused start="0x2804" end="0x28FF" comment="Unused for TextureParameterName"/>
          <enum value="0x2900" name="GL_CLAMP" group="TextureWrapMode"/>
          <enum value="0x2901" name="GL_REPEAT" group="TextureWrapMode"/>
-@@ -1381,13 +1381,13 @@
-         <enum value="0x805A" name="GL_RGBA12_EXT" group="InternalFormat,SizedInternalFormat"/>
-         <enum value="0x805B" name="GL_RGBA16" group="InternalFormat,SizedInternalFormat"/>
-         <enum value="0x805B" name="GL_RGBA16_EXT" group="InternalFormat,SizedInternalFormat"/>
--        <enum value="0x805C" name="GL_TEXTURE_RED_SIZE" group="TextureParameterName,GetTextureParameter"/>
-+        <enum value="0x805C" name="GL_TEXTURE_RED_SIZE" group="TextureParameterName,GetTextureParameter" value_type="int"/>
-         <enum value="0x805C" name="GL_TEXTURE_RED_SIZE_EXT"/>
--        <enum value="0x805D" name="GL_TEXTURE_GREEN_SIZE" group="TextureParameterName,GetTextureParameter"/>
-+        <enum value="0x805D" name="GL_TEXTURE_GREEN_SIZE" group="TextureParameterName,GetTextureParameter" value_type="int"/>
-         <enum value="0x805D" name="GL_TEXTURE_GREEN_SIZE_EXT"/>
--        <enum value="0x805E" name="GL_TEXTURE_BLUE_SIZE" group="TextureParameterName,GetTextureParameter"/>
-+        <enum value="0x805E" name="GL_TEXTURE_BLUE_SIZE" group="TextureParameterName,GetTextureParameter" value_type="int"/>
-         <enum value="0x805E" name="GL_TEXTURE_BLUE_SIZE_EXT"/>
--        <enum value="0x805F" name="GL_TEXTURE_ALPHA_SIZE" group="TextureParameterName,GetTextureParameter"/>
-+        <enum value="0x805F" name="GL_TEXTURE_ALPHA_SIZE" group="TextureParameterName,GetTextureParameter" value_type="int"/>
-         <enum value="0x805F" name="GL_TEXTURE_ALPHA_SIZE_EXT"/>
-         <enum value="0x8060" name="GL_TEXTURE_LUMINANCE_SIZE" group="TextureParameterName,GetTextureParameter"/>
-         <enum value="0x8060" name="GL_TEXTURE_LUMINANCE_SIZE_EXT"/>
-@@ -1725,13 +1725,13 @@
+@@ -1725,9 +1725,9 @@
          <enum value="0x8137" name="GL_TEXTURE_WRAP_Q_SGIS" group="TextureParameterName,GetTextureParameter"/>
          <enum value="0x8138" name="GL_MAX_4D_TEXTURE_SIZE_SGIS" group="GetPName"/>
          <enum value="0x8139" name="GL_PIXEL_TEX_GEN_SGIX" group="GetPName,EnableCap"/>
@@ -68,41 +44,8 @@ checked against the OCaml array length.
 -        <enum value="0x813B" name="GL_TEXTURE_MAX_LOD" group="SamplerParameterF,TextureParameterName"/>
 +        <enum value="0x813B" name="GL_TEXTURE_MAX_LOD" group="SamplerParameterF,TextureParameterName" value_type="float"/>
          <enum value="0x813B" name="GL_TEXTURE_MAX_LOD_SGIS" group="TextureParameterName,GetTextureParameter"/>
--        <enum value="0x813C" name="GL_TEXTURE_BASE_LEVEL" group="TextureParameterName"/>
-+        <enum value="0x813C" name="GL_TEXTURE_BASE_LEVEL" group="TextureParameterName" value_type="int"/>
+         <enum value="0x813C" name="GL_TEXTURE_BASE_LEVEL" group="TextureParameterName"/>
          <enum value="0x813C" name="GL_TEXTURE_BASE_LEVEL_SGIS" group="TextureParameterName,GetTextureParameter"/>
--        <enum value="0x813D" name="GL_TEXTURE_MAX_LEVEL" group="TextureParameterName"/>
-+        <enum value="0x813D" name="GL_TEXTURE_MAX_LEVEL" group="TextureParameterName" value_type="int"/>
-         <enum value="0x813D" name="GL_TEXTURE_MAX_LEVEL_APPLE"/>
-         <enum value="0x813D" name="GL_TEXTURE_MAX_LEVEL_SGIS" group="TextureParameterName,GetTextureParameter"/>
-         <enum value="0x813E" name="GL_PIXEL_TILE_BEST_ALIGNMENT_SGIX" group="GetPName"/>
-@@ -5346,13 +5346,13 @@
-         <enum value="0x8E2E" name="GL_TRANSPOSE_PROGRAM_MATRIX_EXT"/>
-         <enum value="0x8E2F" name="GL_PROGRAM_MATRIX_STACK_DEPTH_EXT"/>
-             <unused start="0x8E30" end="0x8E41" vendor="NV"/>
--        <enum value="0x8E42" name="GL_TEXTURE_SWIZZLE_R" group="TextureParameterName"/>
-+        <enum value="0x8E42" name="GL_TEXTURE_SWIZZLE_R" group="TextureParameterName" value_type="int"/>
-         <enum value="0x8E42" name="GL_TEXTURE_SWIZZLE_R_EXT"/>
--        <enum value="0x8E43" name="GL_TEXTURE_SWIZZLE_G" group="TextureParameterName"/>
-+        <enum value="0x8E43" name="GL_TEXTURE_SWIZZLE_G" group="TextureParameterName" value_type="int"/>
-         <enum value="0x8E43" name="GL_TEXTURE_SWIZZLE_G_EXT"/>
--        <enum value="0x8E44" name="GL_TEXTURE_SWIZZLE_B" group="TextureParameterName"/>
-+        <enum value="0x8E44" name="GL_TEXTURE_SWIZZLE_B" group="TextureParameterName" value_type="int"/>
-         <enum value="0x8E44" name="GL_TEXTURE_SWIZZLE_B_EXT"/>
--        <enum value="0x8E45" name="GL_TEXTURE_SWIZZLE_A" group="TextureParameterName"/>
-+        <enum value="0x8E45" name="GL_TEXTURE_SWIZZLE_A" group="TextureParameterName" value_type="int"/>
-         <enum value="0x8E45" name="GL_TEXTURE_SWIZZLE_A_EXT"/>
-         <enum value="0x8E46" name="GL_TEXTURE_SWIZZLE_RGBA" group="TextureParameterName"/>
-         <enum value="0x8E46" name="GL_TEXTURE_SWIZZLE_RGBA_EXT"/>
-@@ -6042,7 +6042,7 @@
-             <unused start="0x90E0" vendor="NV"/>
-         <enum value="0x90E1" name="GL_SYNC_X11_FENCE_EXT"/>
-             <unused start="0x90E2" end="0x90E9" vendor="NV"/>
--        <enum value="0x90EA" name="GL_DEPTH_STENCIL_TEXTURE_MODE" group="TextureParameterName"/>
-+        <enum value="0x90EA" name="GL_DEPTH_STENCIL_TEXTURE_MODE" group="TextureParameterName" value_type="int"/>
-         <enum value="0x90EB" name="GL_MAX_COMPUTE_WORK_GROUP_INVOCATIONS" group="GetPName"/>
-         <enum value="0x90EB" name="GL_MAX_COMPUTE_FIXED_GROUP_INVOCATIONS_ARB" alias="GL_MAX_COMPUTE_WORK_GROUP_INVOCATIONS"/>
-         <enum value="0x90EC" name="GL_UNIFORM_BLOCK_REFERENCED_BY_COMPUTE_SHADER" group="UniformBlockPName"/>
 @@ -24761,7 +24761,7 @@
              <proto>void <name>glTexParameterIiv</name></proto>
              <param group="TextureTarget"><ptype>GLenum</ptype> <name>target</name></param>

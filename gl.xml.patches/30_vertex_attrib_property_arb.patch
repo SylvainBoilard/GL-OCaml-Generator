@@ -15,18 +15,7 @@ of the group keep the default value_length 1, so getVertexAttribiv returns
 GL_CURRENT_VERTEX_ATTRIB.
 --- a/gl.xml
 +++ b/gl.xml
-@@ -2252,8 +2252,8 @@
-         <enum value="0x82D1" name="GL_VIEW_CLASS_RGTC2_RG"/>
-         <enum value="0x82D2" name="GL_VIEW_CLASS_BPTC_UNORM"/>
-         <enum value="0x82D3" name="GL_VIEW_CLASS_BPTC_FLOAT"/>
--        <enum value="0x82D4" name="GL_VERTEX_ATTRIB_BINDING" group="VertexAttribPropertyARB"/>
--        <enum value="0x82D5" name="GL_VERTEX_ATTRIB_RELATIVE_OFFSET" group="VertexArrayPName,VertexAttribPropertyARB"/>
-+        <enum value="0x82D4" name="GL_VERTEX_ATTRIB_BINDING" group="VertexAttribPropertyARB" value_type="int"/>
-+        <enum value="0x82D5" name="GL_VERTEX_ATTRIB_RELATIVE_OFFSET" group="VertexArrayPName,VertexAttribPropertyARB" value_type="int"/>
-         <enum value="0x82D6" name="GL_VERTEX_BINDING_DIVISOR" group="GetPName"/>
-         <enum value="0x82D7" name="GL_VERTEX_BINDING_OFFSET" group="GetPName"/>
-         <enum value="0x82D8" name="GL_VERTEX_BINDING_STRIDE" group="GetPName"/>
-@@ -3165,19 +3165,19 @@
+@@ -3165,7 +3165,7 @@
          <enum value="0x8620" name="GL_VERTEX_PROGRAM_ARB" group="ProgramTarget"/>
          <enum value="0x8620" name="GL_VERTEX_PROGRAM_NV"/>
          <enum value="0x8621" name="GL_VERTEX_STATE_PROGRAM_NV"/>
@@ -34,16 +23,9 @@ GL_CURRENT_VERTEX_ATTRIB.
 +        <enum value="0x8622" name="GL_VERTEX_ATTRIB_ARRAY_ENABLED" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName" value_type="bool"/>
          <enum value="0x8622" name="GL_VERTEX_ATTRIB_ARRAY_ENABLED_ARB"/>
          <enum value="0x8623" name="GL_ATTRIB_ARRAY_SIZE_NV"/>
--        <enum value="0x8623" name="GL_VERTEX_ATTRIB_ARRAY_SIZE" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName"/>
-+        <enum value="0x8623" name="GL_VERTEX_ATTRIB_ARRAY_SIZE" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName" value_type="int"/>
-         <enum value="0x8623" name="GL_VERTEX_ATTRIB_ARRAY_SIZE_ARB"/>
-         <enum value="0x8624" name="GL_ATTRIB_ARRAY_STRIDE_NV"/>
--        <enum value="0x8624" name="GL_VERTEX_ATTRIB_ARRAY_STRIDE" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName"/>
-+        <enum value="0x8624" name="GL_VERTEX_ATTRIB_ARRAY_STRIDE" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName" value_type="int"/>
-         <enum value="0x8624" name="GL_VERTEX_ATTRIB_ARRAY_STRIDE_ARB"/>
-         <enum value="0x8625" name="GL_ATTRIB_ARRAY_TYPE_NV"/>
--        <enum value="0x8625" name="GL_VERTEX_ATTRIB_ARRAY_TYPE" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName"/>
-+        <enum value="0x8625" name="GL_VERTEX_ATTRIB_ARRAY_TYPE" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName" value_type="int"/>
+         <enum value="0x8623" name="GL_VERTEX_ATTRIB_ARRAY_SIZE" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName"/>
+@@ -3177,7 +3177,7 @@
+         <enum value="0x8625" name="GL_VERTEX_ATTRIB_ARRAY_TYPE" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName"/>
          <enum value="0x8625" name="GL_VERTEX_ATTRIB_ARRAY_TYPE_ARB"/>
          <enum value="0x8626" name="GL_CURRENT_ATTRIB_NV"/>
 -        <enum value="0x8626" name="GL_CURRENT_VERTEX_ATTRIB" group="VertexAttribEnum,VertexAttribPropertyARB"/>
@@ -60,16 +42,7 @@ GL_CURRENT_VERTEX_ATTRIB.
          <enum value="0x874F" name="GL_OCCLUSION_QUERY_EVENT_MASK_AMD"/>
      </enums>
  
-@@ -4016,7 +4016,7 @@
-         <enum value="0x889E" name="GL_WEIGHT_ARRAY_BUFFER_BINDING"/>
-         <enum value="0x889E" name="GL_WEIGHT_ARRAY_BUFFER_BINDING_ARB"/>
-         <enum value="0x889E" name="GL_WEIGHT_ARRAY_BUFFER_BINDING_OES"/>
--        <enum value="0x889F" name="GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING" group="VertexAttribEnum,VertexAttribPropertyARB"/>
-+        <enum value="0x889F" name="GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING" group="VertexAttribEnum,VertexAttribPropertyARB" value_type="int"/>
-         <enum value="0x889F" name="GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING_ARB"/>
-         <enum value="0x88A0" name="GL_PROGRAM_INSTRUCTIONS_ARB"/>
-         <enum value="0x88A1" name="GL_MAX_PROGRAM_INSTRUCTIONS_ARB"/>
-@@ -4150,10 +4150,10 @@
+@@ -4150,7 +4150,7 @@
          <enum value="0x88FB" name="GL_ONE_MINUS_SRC1_ALPHA_EXT"/>
          <enum value="0x88FC" name="GL_MAX_DUAL_SOURCE_DRAW_BUFFERS" group="GetPName"/>
          <enum value="0x88FC" name="GL_MAX_DUAL_SOURCE_DRAW_BUFFERS_EXT"/>
@@ -77,11 +50,7 @@ GL_CURRENT_VERTEX_ATTRIB.
 +        <enum value="0x88FD" name="GL_VERTEX_ATTRIB_ARRAY_INTEGER" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName" value_type="bool"/>
          <enum value="0x88FD" name="GL_VERTEX_ATTRIB_ARRAY_INTEGER_EXT" group="VertexAttribPropertyARB"/>
          <enum value="0x88FD" name="GL_VERTEX_ATTRIB_ARRAY_INTEGER_NV"/>
--        <enum value="0x88FE" name="GL_VERTEX_ATTRIB_ARRAY_DIVISOR" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName"/>
-+        <enum value="0x88FE" name="GL_VERTEX_ATTRIB_ARRAY_DIVISOR" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName" value_type="int"/>
-         <enum value="0x88FE" name="GL_VERTEX_ATTRIB_ARRAY_DIVISOR_ANGLE"/>
-         <enum value="0x88FE" name="GL_VERTEX_ATTRIB_ARRAY_DIVISOR_ARB"/>
-         <enum value="0x88FE" name="GL_VERTEX_ATTRIB_ARRAY_DIVISOR_EXT"/>
+         <enum value="0x88FE" name="GL_VERTEX_ATTRIB_ARRAY_DIVISOR" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName"/>
 @@ -16121,7 +16121,7 @@
              <proto>void <name>glGetVertexAttribfv</name></proto>
              <param><ptype>GLuint</ptype> <name>index</name></param>

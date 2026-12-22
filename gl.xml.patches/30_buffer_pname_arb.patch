@@ -44,14 +44,12 @@ the i64v variant), like the other monomorphic payloads.
          <enum value="0x88BC" name="GL_BUFFER_MAPPED_ARB" group="BufferPNameARB"/>
          <enum value="0x88BC" name="GL_BUFFER_MAPPED_OES"/>
          <enum value="0x88BD" name="GL_BUFFER_MAP_POINTER" group="BufferPointerNameARB"/>
-@@ -6110,9 +6110,9 @@
-         <enum value="0x911C" name="GL_CONDITION_SATISFIED_APPLE"/>
+@@ -6111,8 +6111,8 @@
          <enum value="0x911D" name="GL_WAIT_FAILED" group="SyncStatus"/>
          <enum value="0x911D" name="GL_WAIT_FAILED_APPLE"/>
--        <enum value="0x911F" name="GL_BUFFER_ACCESS_FLAGS" group="BufferPNameARB"/>
+         <enum value="0x911F" name="GL_BUFFER_ACCESS_FLAGS" group="BufferPNameARB"/>
 -        <enum value="0x9120" name="GL_BUFFER_MAP_LENGTH" group="BufferPNameARB"/>
 -        <enum value="0x9121" name="GL_BUFFER_MAP_OFFSET" group="BufferPNameARB"/>
-+        <enum value="0x911F" name="GL_BUFFER_ACCESS_FLAGS" group="BufferPNameARB" value_type="int"/>
 +        <enum value="0x9120" name="GL_BUFFER_MAP_LENGTH" group="BufferPNameARB" value_type="int64"/>
 +        <enum value="0x9121" name="GL_BUFFER_MAP_OFFSET" group="BufferPNameARB" value_type="int64"/>
          <enum value="0x9122" name="GL_MAX_VERTEX_OUTPUT_COMPONENTS" group="GetPName"/>
