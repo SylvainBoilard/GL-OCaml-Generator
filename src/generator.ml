@@ -476,15 +476,19 @@ let emit_c_static_functions c_out =
 
 static inline value Val_by_type(enum gl_value_type t, GLint p)
 {
-    if (t == Enum)
+    switch (t)
+    {
+    case Enum:
         return Val_int(FIND_VALUE_OFFSET(gl_enums, p));
-    if (t == Bool)
+    case Bool:
         return Val_bool(p);
-    if (t == Float)
+    case Float:
         caml_invalid_argument(\"GL: a float payload requires a float (fv) variant\");
-    if (t == Int64)
+    case Int64:
         caml_invalid_argument(\"GL: an int64 payload requires an int64 (i64v) variant\");
-    return Val_int(p);
+    default:
+        return Val_int(p);
+    }
 }
 
 /* Convert an OCaml value to a C integer/enum value, according to the runtime
@@ -493,29 +497,37 @@ static inline value Val_by_type(enum gl_value_type t, GLint p)
    variant. */
 static inline intnat C_value_by_type_i(enum gl_value_type t, value v)
 {
-    if (t == Enum)
+    switch (t)
+    {
+    case Enum:
         return gl_enums[Int_val(v)];
-    if (t == Bool)
+    case Bool:
         return Bool_val(v);
-    if (t == Float)
+    case Float:
         caml_invalid_argument(\"GL: a float payload requires a float (fv) variant\");
-    if (t == Int64)
+    case Int64:
         caml_invalid_argument(\"GL: an int64 payload requires an int64 (i64v) variant\");
-    return Int_val(v);
+    default:
+        return Int_val(v);
+    }
 }
 
 /* Same, for a C float/double value. */
 static inline double C_value_by_type_f(enum gl_value_type t, value v)
 {
-    if (t == Enum)
+    switch (t)
+    {
+    case Enum:
         return gl_enums[Int_val(v)];
-    if (t == Bool)
+    case Bool:
         return Bool_val(v);
-    if (t == Float)
+    case Float:
         return Double_val(v);
-    if (t == Int64)
+    case Int64:
         caml_invalid_argument(\"GL: an int64 payload requires an int64 (i64v) variant\");
-    return Int_val(v);
+    default:
+        return Int_val(v);
+    }
 }
 
 /* Length of the output array selected by a \"value_for\" selector, looked up
