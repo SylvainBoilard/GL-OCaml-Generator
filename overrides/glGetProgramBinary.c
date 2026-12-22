@@ -7,7 +7,7 @@ CAMLprim value caml_glGetProgramBinary(value program)
     CAMLlocal2(binary, result);
     binary = caml_alloc_string(length);
     glGetProgramBinary(Int_val(program), length, NULL, &binaryFormat, Bytes_val(binary));
-    result = caml_alloc_small(0, 2);
+    result = caml_alloc_small(2, 0);
     Field(result, 0) = Val_int(binaryFormat);
     Field(result, 1) = binary;
     CAMLreturn(result);
