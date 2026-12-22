@@ -5,9 +5,9 @@
          <enum value="0x818F" name="GL_TEXTURE_LOD_BIAS_T_SGIX" group="TextureParameterName,GetTextureParameter"/>
          <enum value="0x8190" name="GL_TEXTURE_LOD_BIAS_R_SGIX" group="TextureParameterName,GetTextureParameter"/>
 -        <enum value="0x8191" name="GL_GENERATE_MIPMAP" group="InternalFormatPName,TextureParameterName"/>
-+        <enum value="0x8191" name="GL_GENERATE_MIPMAP" group="InternalFormatPName,TextureParameterName" value_type="bool"/>
++        <enum value="0x8191" name="GL_GENERATE_MIPMAP" group="InternalFormatPName,TextureParameterName" x_value_type="bool"/>
          <enum value="0x8191" name="GL_GENERATE_MIPMAP_SGIS" group="TextureParameterName,GetTextureParameter"/>
-         <enum value="0x8192" name="GL_GENERATE_MIPMAP_HINT" group="HintTarget" value_group="HintMode"/>
+         <enum value="0x8192" name="GL_GENERATE_MIPMAP_HINT" group="HintTarget" x_value_group="HintMode"/>
          <enum value="0x8192" name="GL_GENERATE_MIPMAP_HINT_SGIS" group="HintTarget,GetPName"/>
 @@ -2148,8 +2148,8 @@
          <enum value="0x826D" name="GL_DEBUG_GROUP_STACK_DEPTH" group="GetPName"/>
@@ -15,8 +15,8 @@
          <enum value="0x826E" name="GL_MAX_UNIFORM_LOCATIONS" group="GetPName"/>
 -        <enum value="0x826F" name="GL_INTERNALFORMAT_SUPPORTED" group="InternalFormatPName"/>
 -        <enum value="0x8270" name="GL_INTERNALFORMAT_PREFERRED" group="InternalFormatPName"/>
-+        <enum value="0x826F" name="GL_INTERNALFORMAT_SUPPORTED" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x8270" name="GL_INTERNALFORMAT_PREFERRED" group="InternalFormatPName" value_group="InternalFormat"/>
++        <enum value="0x826F" name="GL_INTERNALFORMAT_SUPPORTED" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x8270" name="GL_INTERNALFORMAT_PREFERRED" group="InternalFormatPName" x_value_group="InternalFormat"/>
          <enum value="0x8271" name="GL_INTERNALFORMAT_RED_SIZE" group="InternalFormatPName"/>
          <enum value="0x8272" name="GL_INTERNALFORMAT_GREEN_SIZE" group="InternalFormatPName"/>
          <enum value="0x8273" name="GL_INTERNALFORMAT_BLUE_SIZE" group="InternalFormatPName"/>
@@ -30,12 +30,12 @@
 -        <enum value="0x8289" name="GL_FRAMEBUFFER_RENDERABLE" group="InternalFormatPName"/>
 -        <enum value="0x828A" name="GL_FRAMEBUFFER_RENDERABLE_LAYERED" group="InternalFormatPName"/>
 -        <enum value="0x828B" name="GL_FRAMEBUFFER_BLEND" group="InternalFormatPName"/>
-+        <enum value="0x8286" name="GL_COLOR_RENDERABLE" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x8287" name="GL_DEPTH_RENDERABLE" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x8288" name="GL_STENCIL_RENDERABLE" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x8289" name="GL_FRAMEBUFFER_RENDERABLE" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x828A" name="GL_FRAMEBUFFER_RENDERABLE_LAYERED" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x828B" name="GL_FRAMEBUFFER_BLEND" group="InternalFormatPName" value_type="bool"/>
++        <enum value="0x8286" name="GL_COLOR_RENDERABLE" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x8287" name="GL_DEPTH_RENDERABLE" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x8288" name="GL_STENCIL_RENDERABLE" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x8289" name="GL_FRAMEBUFFER_RENDERABLE" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x828A" name="GL_FRAMEBUFFER_RENDERABLE_LAYERED" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x828B" name="GL_FRAMEBUFFER_BLEND" group="InternalFormatPName" x_value_type="bool"/>
          <enum value="0x828C" name="GL_READ_PIXELS" group="InternalFormatPName"/>
 -        <enum value="0x828D" name="GL_READ_PIXELS_FORMAT" group="InternalFormatPName"/>
 -        <enum value="0x828E" name="GL_READ_PIXELS_TYPE" group="InternalFormatPName"/>
@@ -44,20 +44,20 @@
 -        <enum value="0x8291" name="GL_GET_TEXTURE_IMAGE_FORMAT" group="InternalFormatPName"/>
 -        <enum value="0x8292" name="GL_GET_TEXTURE_IMAGE_TYPE" group="InternalFormatPName"/>
 -        <enum value="0x8293" name="GL_MIPMAP" group="InternalFormatPName"/>
-+        <enum value="0x828D" name="GL_READ_PIXELS_FORMAT" group="InternalFormatPName" value_group="PixelFormat"/>
-+        <enum value="0x828E" name="GL_READ_PIXELS_TYPE" group="InternalFormatPName" value_group="PixelType"/>
-+        <enum value="0x828F" name="GL_TEXTURE_IMAGE_FORMAT" group="InternalFormatPName" value_group="PixelFormat"/>
-+        <enum value="0x8290" name="GL_TEXTURE_IMAGE_TYPE" group="InternalFormatPName" value_group="PixelType"/>
-+        <enum value="0x8291" name="GL_GET_TEXTURE_IMAGE_FORMAT" group="InternalFormatPName" value_group="PixelFormat"/>
-+        <enum value="0x8292" name="GL_GET_TEXTURE_IMAGE_TYPE" group="InternalFormatPName" value_group="PixelType"/>
-+        <enum value="0x8293" name="GL_MIPMAP" group="InternalFormatPName" value_type="bool"/>
++        <enum value="0x828D" name="GL_READ_PIXELS_FORMAT" group="InternalFormatPName" x_value_group="PixelFormat"/>
++        <enum value="0x828E" name="GL_READ_PIXELS_TYPE" group="InternalFormatPName" x_value_group="PixelType"/>
++        <enum value="0x828F" name="GL_TEXTURE_IMAGE_FORMAT" group="InternalFormatPName" x_value_group="PixelFormat"/>
++        <enum value="0x8290" name="GL_TEXTURE_IMAGE_TYPE" group="InternalFormatPName" x_value_group="PixelType"/>
++        <enum value="0x8291" name="GL_GET_TEXTURE_IMAGE_FORMAT" group="InternalFormatPName" x_value_group="PixelFormat"/>
++        <enum value="0x8292" name="GL_GET_TEXTURE_IMAGE_TYPE" group="InternalFormatPName" x_value_group="PixelType"/>
++        <enum value="0x8293" name="GL_MIPMAP" group="InternalFormatPName" x_value_type="bool"/>
          <enum value="0x8294" name="GL_MANUAL_GENERATE_MIPMAP"/>
          <enum value="0x8295" name="GL_AUTO_GENERATE_MIPMAP" comment="Should be deprecated" group="InternalFormatPName"/>
          <enum value="0x8296" name="GL_COLOR_ENCODING" group="InternalFormatPName"/>
 -        <enum value="0x8297" name="GL_SRGB_READ" group="InternalFormatPName"/>
 -        <enum value="0x8298" name="GL_SRGB_WRITE" group="InternalFormatPName"/>
-+        <enum value="0x8297" name="GL_SRGB_READ" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x8298" name="GL_SRGB_WRITE" group="InternalFormatPName" value_type="bool"/>
++        <enum value="0x8297" name="GL_SRGB_READ" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x8298" name="GL_SRGB_WRITE" group="InternalFormatPName" x_value_type="bool"/>
          <enum value="0x8299" name="GL_SRGB_DECODE_ARB"/>
          <enum value="0x829A" name="GL_FILTER" group="InternalFormatPName"/>
 -        <enum value="0x829B" name="GL_VERTEX_TEXTURE" group="InternalFormatPName"/>
@@ -72,33 +72,33 @@
 -        <enum value="0x82A4" name="GL_SHADER_IMAGE_LOAD" group="InternalFormatPName"/>
 -        <enum value="0x82A5" name="GL_SHADER_IMAGE_STORE" group="InternalFormatPName"/>
 -        <enum value="0x82A6" name="GL_SHADER_IMAGE_ATOMIC" group="InternalFormatPName"/>
-+        <enum value="0x829B" name="GL_VERTEX_TEXTURE" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x829C" name="GL_TESS_CONTROL_TEXTURE" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x829D" name="GL_TESS_EVALUATION_TEXTURE" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x829E" name="GL_GEOMETRY_TEXTURE" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x829F" name="GL_FRAGMENT_TEXTURE" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x82A0" name="GL_COMPUTE_TEXTURE" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x82A1" name="GL_TEXTURE_SHADOW" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x82A2" name="GL_TEXTURE_GATHER" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x82A3" name="GL_TEXTURE_GATHER_SHADOW" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x82A4" name="GL_SHADER_IMAGE_LOAD" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x82A5" name="GL_SHADER_IMAGE_STORE" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x82A6" name="GL_SHADER_IMAGE_ATOMIC" group="InternalFormatPName" value_type="bool"/>
++        <enum value="0x829B" name="GL_VERTEX_TEXTURE" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x829C" name="GL_TESS_CONTROL_TEXTURE" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x829D" name="GL_TESS_EVALUATION_TEXTURE" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x829E" name="GL_GEOMETRY_TEXTURE" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x829F" name="GL_FRAGMENT_TEXTURE" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x82A0" name="GL_COMPUTE_TEXTURE" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x82A1" name="GL_TEXTURE_SHADOW" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x82A2" name="GL_TEXTURE_GATHER" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x82A3" name="GL_TEXTURE_GATHER_SHADOW" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x82A4" name="GL_SHADER_IMAGE_LOAD" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x82A5" name="GL_SHADER_IMAGE_STORE" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x82A6" name="GL_SHADER_IMAGE_ATOMIC" group="InternalFormatPName" x_value_type="bool"/>
          <enum value="0x82A7" name="GL_IMAGE_TEXEL_SIZE" group="InternalFormatPName"/>
          <enum value="0x82A8" name="GL_IMAGE_COMPATIBILITY_CLASS" group="InternalFormatPName"/>
 -        <enum value="0x82A9" name="GL_IMAGE_PIXEL_FORMAT" group="InternalFormatPName"/>
 -        <enum value="0x82AA" name="GL_IMAGE_PIXEL_TYPE" group="InternalFormatPName"/>
-+        <enum value="0x82A9" name="GL_IMAGE_PIXEL_FORMAT" group="InternalFormatPName" value_group="PixelFormat"/>
-+        <enum value="0x82AA" name="GL_IMAGE_PIXEL_TYPE" group="InternalFormatPName" value_group="PixelType"/>
++        <enum value="0x82A9" name="GL_IMAGE_PIXEL_FORMAT" group="InternalFormatPName" x_value_group="PixelFormat"/>
++        <enum value="0x82AA" name="GL_IMAGE_PIXEL_TYPE" group="InternalFormatPName" x_value_group="PixelType"/>
              <unused start="0x82AB" vendor="ARB"/>
 -        <enum value="0x82AC" name="GL_SIMULTANEOUS_TEXTURE_AND_DEPTH_TEST" group="InternalFormatPName"/>
 -        <enum value="0x82AD" name="GL_SIMULTANEOUS_TEXTURE_AND_STENCIL_TEST" group="InternalFormatPName"/>
 -        <enum value="0x82AE" name="GL_SIMULTANEOUS_TEXTURE_AND_DEPTH_WRITE" group="InternalFormatPName"/>
 -        <enum value="0x82AF" name="GL_SIMULTANEOUS_TEXTURE_AND_STENCIL_WRITE" group="InternalFormatPName"/>
-+        <enum value="0x82AC" name="GL_SIMULTANEOUS_TEXTURE_AND_DEPTH_TEST" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x82AD" name="GL_SIMULTANEOUS_TEXTURE_AND_STENCIL_TEST" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x82AE" name="GL_SIMULTANEOUS_TEXTURE_AND_DEPTH_WRITE" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x82AF" name="GL_SIMULTANEOUS_TEXTURE_AND_STENCIL_WRITE" group="InternalFormatPName" value_type="bool"/>
++        <enum value="0x82AC" name="GL_SIMULTANEOUS_TEXTURE_AND_DEPTH_TEST" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x82AD" name="GL_SIMULTANEOUS_TEXTURE_AND_STENCIL_TEST" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x82AE" name="GL_SIMULTANEOUS_TEXTURE_AND_DEPTH_WRITE" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x82AF" name="GL_SIMULTANEOUS_TEXTURE_AND_STENCIL_WRITE" group="InternalFormatPName" x_value_type="bool"/>
      </enums>
  
      <enums namespace="GL" start="0x82B0" end="0x830F" vendor="ARB" comment="Range reclaimed from ADD on 2012/05/10">
@@ -108,8 +108,8 @@
          <enum value="0x82B3" name="GL_TEXTURE_COMPRESSED_BLOCK_SIZE" group="InternalFormatPName"/>
 -        <enum value="0x82B4" name="GL_CLEAR_BUFFER" group="InternalFormatPName"/>
 -        <enum value="0x82B5" name="GL_TEXTURE_VIEW" group="InternalFormatPName"/>
-+        <enum value="0x82B4" name="GL_CLEAR_BUFFER" group="InternalFormatPName" value_type="bool"/>
-+        <enum value="0x82B5" name="GL_TEXTURE_VIEW" group="InternalFormatPName" value_type="bool"/>
++        <enum value="0x82B4" name="GL_CLEAR_BUFFER" group="InternalFormatPName" x_value_type="bool"/>
++        <enum value="0x82B5" name="GL_TEXTURE_VIEW" group="InternalFormatPName" x_value_type="bool"/>
          <enum value="0x82B6" name="GL_VIEW_COMPATIBILITY_CLASS" group="InternalFormatPName"/>
          <enum value="0x82B7" name="GL_FULL_SUPPORT"/>
          <enum value="0x82B8" name="GL_CAVEAT_SUPPORT"/>
@@ -118,7 +118,7 @@
          <enum value="0x86A0" name="GL_TEXTURE_COMPRESSED_IMAGE_SIZE"/>
          <enum value="0x86A0" name="GL_TEXTURE_COMPRESSED_IMAGE_SIZE_ARB"/>
 -        <enum value="0x86A1" name="GL_TEXTURE_COMPRESSED" group="InternalFormatPName"/>
-+        <enum value="0x86A1" name="GL_TEXTURE_COMPRESSED" group="InternalFormatPName" value_type="bool"/>
++        <enum value="0x86A1" name="GL_TEXTURE_COMPRESSED" group="InternalFormatPName" x_value_type="bool"/>
          <enum value="0x86A1" name="GL_TEXTURE_COMPRESSED_ARB"/>
          <enum value="0x86A2" name="GL_NUM_COMPRESSED_TEXTURE_FORMATS" group="GetPName"/>
          <enum value="0x86A2" name="GL_NUM_COMPRESSED_TEXTURE_FORMATS_ARB"/>
@@ -127,7 +127,7 @@
          <enum value="0x935F" name="GL_ZERO_TO_ONE_EXT" alias="GL_ZERO_TO_ONE"/>
              <unused start="0x9360" end="0x9364" vendor="NV"/>
 -        <enum value="0x9365" name="GL_CLEAR_TEXTURE" group="InternalFormatPName"/>
-+        <enum value="0x9365" name="GL_CLEAR_TEXTURE" group="InternalFormatPName" value_type="bool"/>
++        <enum value="0x9365" name="GL_CLEAR_TEXTURE" group="InternalFormatPName" x_value_type="bool"/>
          <enum value="0x9366" name="GL_TEXTURE_REDUCTION_MODE_ARB"/>
          <enum value="0x9366" name="GL_TEXTURE_REDUCTION_MODE_EXT" alias="GL_TEXTURE_REDUCTION_MODE_ARB"/>
          <enum value="0x9367" name="GL_WEIGHTED_AVERAGE_ARB"/>
@@ -136,7 +136,7 @@
              <param group="InternalFormatPName"><ptype>GLenum</ptype> <name>pname</name></param>
              <param><ptype>GLsizei</ptype> <name>count</name></param>
 -            <param len="count"><ptype>GLint</ptype> *<name>params</name></param>
-+            <param len="count" value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
++            <param len="count" x_value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
          </command>
          <command>
              <proto>void <name>glGetInvariantBooleanvEXT</name></proto>

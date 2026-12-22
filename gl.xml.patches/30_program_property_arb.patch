@@ -5,7 +5,7 @@
          <enum value="0x8265" name="GL_MAX_COMPUTE_ATOMIC_COUNTERS" group="GetPName"/>
          <enum value="0x8266" name="GL_MAX_COMBINED_COMPUTE_UNIFORM_COMPONENTS" group="GetPName"/>
 -        <enum value="0x8267" name="GL_COMPUTE_WORK_GROUP_SIZE" group="ProgramPropertyARB"/>
-+        <enum value="0x8267" name="GL_COMPUTE_WORK_GROUP_SIZE" group="ProgramPropertyARB" value_length="3"/>
++        <enum value="0x8267" name="GL_COMPUTE_WORK_GROUP_SIZE" group="ProgramPropertyARB" x_value_length="3"/>
          <enum value="0x8268" name="GL_DEBUG_TYPE_MARKER" group="DebugType"/>
          <enum value="0x8268" name="GL_DEBUG_TYPE_MARKER_KHR"/>
          <enum value="0x8269" name="GL_DEBUG_TYPE_PUSH_GROUP" group="DebugType"/>
@@ -14,10 +14,10 @@
          <enum value="0x8B81" name="GL_COMPILE_STATUS" group="ShaderParameterName"/>
          <enum value="0x8B81" name="GL_OBJECT_COMPILE_STATUS_ARB"/>
 -        <enum value="0x8B82" name="GL_LINK_STATUS" group="ProgramPropertyARB"/>
-+        <enum value="0x8B82" name="GL_LINK_STATUS" group="ProgramPropertyARB" value_type="bool"/>
++        <enum value="0x8B82" name="GL_LINK_STATUS" group="ProgramPropertyARB" x_value_type="bool"/>
          <enum value="0x8B82" name="GL_OBJECT_LINK_STATUS_ARB"/>
 -        <enum value="0x8B83" name="GL_VALIDATE_STATUS" group="ProgramPropertyARB"/>
-+        <enum value="0x8B83" name="GL_VALIDATE_STATUS" group="ProgramPropertyARB" value_type="bool"/>
++        <enum value="0x8B83" name="GL_VALIDATE_STATUS" group="ProgramPropertyARB" x_value_type="bool"/>
          <enum value="0x8B83" name="GL_OBJECT_VALIDATE_STATUS_ARB"/>
          <enum value="0x8B84" name="GL_INFO_LOG_LENGTH" group="ProgramPropertyARB,ShaderParameterName,PipelineParameterName"/>
          <enum value="0x8B84" name="GL_OBJECT_INFO_LOG_LENGTH_ARB"/>
@@ -26,7 +26,7 @@
              <param class="program"><ptype>GLuint</ptype> <name>program</name></param>
              <param group="ProgramPropertyARB"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param len="COMPSIZE(pname)"><ptype>GLint</ptype> *<name>params</name></param>
-+            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
++            <param len="COMPSIZE(pname)" x_value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
              <glx type="single" opcode="199"/>
          </command>
          <command>

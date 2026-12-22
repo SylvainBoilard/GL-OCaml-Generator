@@ -1,12 +1,12 @@
-This patch types the SamplerParameterI enums (value_group) and adds
-value_for="pname" to the output parameters of glGetSamplerParameterIiv /
+This patch types the SamplerParameterI enums (x_value_group) and adds
+x_value_for="pname" to the output parameters of glGetSamplerParameterIiv /
 glGetSamplerParameterIuiv / glGetSamplerParameteriv and to the input
 parameters of glSamplerParameteri / glSamplerParameteriv /
 glSamplerParameterIiv / glSamplerParameterIuiv.
 
 For the vectorial variants, the params array length and element type depend
 on the runtime value of pname; the generated stubs copy the OCaml array to
-a C array whose length is looked up from the selector (value_length) and
+a C array whose length is looked up from the selector (x_value_length) and
 checked against the OCaml array length.
 --- a/gl.xml
 +++ b/gl.xml
@@ -15,11 +15,11 @@ checked against the OCaml array length.
          <enum value="0x884B" name="GL_DEPTH_TEXTURE_MODE"/>
          <enum value="0x884B" name="GL_DEPTH_TEXTURE_MODE_ARB"/>
 -        <enum value="0x884C" name="GL_TEXTURE_COMPARE_MODE" group="SamplerParameterI,TextureParameterName"/>
-+        <enum value="0x884C" name="GL_TEXTURE_COMPARE_MODE" group="SamplerParameterI,TextureParameterName" value_group="TextureCompareMode"/>
++        <enum value="0x884C" name="GL_TEXTURE_COMPARE_MODE" group="SamplerParameterI,TextureParameterName" x_value_group="TextureCompareMode"/>
          <enum value="0x884C" name="GL_TEXTURE_COMPARE_MODE_ARB"/>
          <enum value="0x884C" name="GL_TEXTURE_COMPARE_MODE_EXT"/>
 -        <enum value="0x884D" name="GL_TEXTURE_COMPARE_FUNC" group="SamplerParameterI,TextureParameterName"/>
-+        <enum value="0x884D" name="GL_TEXTURE_COMPARE_FUNC" group="SamplerParameterI,TextureParameterName" value_group="DepthFunction"/>
++        <enum value="0x884D" name="GL_TEXTURE_COMPARE_FUNC" group="SamplerParameterI,TextureParameterName" x_value_group="DepthFunction"/>
          <enum value="0x884D" name="GL_TEXTURE_COMPARE_FUNC_ARB"/>
          <enum value="0x884D" name="GL_TEXTURE_COMPARE_FUNC_EXT"/>
          <enum value="0x884E" name="GL_COMPARE_R_TO_TEXTURE" group="TextureCompareMode"/>
@@ -28,7 +28,7 @@ checked against the OCaml array length.
              <param class="sampler"><ptype>GLuint</ptype> <name>sampler</name></param>
              <param group="SamplerParameterI"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param len="1"><ptype>GLint</ptype> *<name>params</name></param>
-+            <param len="1" value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
++            <param len="1" x_value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
          </command>
          <command>
              <proto>void <name>glGetSamplerParameterIivEXT</name></proto>
@@ -37,7 +37,7 @@ checked against the OCaml array length.
              <param class="sampler"><ptype>GLuint</ptype> <name>sampler</name></param>
              <param group="SamplerParameterI"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param len="1"><ptype>GLuint</ptype> *<name>params</name></param>
-+            <param len="1" value_for="pname"><ptype>GLuint</ptype> *<name>params</name></param>
++            <param len="1" x_value_for="pname"><ptype>GLuint</ptype> *<name>params</name></param>
          </command>
          <command>
              <proto>void <name>glGetSamplerParameterIuivEXT</name></proto>
@@ -46,7 +46,7 @@ checked against the OCaml array length.
              <param class="sampler"><ptype>GLuint</ptype> <name>sampler</name></param>
              <param group="SamplerParameterI"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param len="1"><ptype>GLint</ptype> *<name>params</name></param>
-+            <param len="1" value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
++            <param len="1" x_value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
          </command>
          <command>
              <proto>void <name>glGetSemaphoreParameterivNV</name></proto>
@@ -55,7 +55,7 @@ checked against the OCaml array length.
              <param class="sampler"><ptype>GLuint</ptype> <name>sampler</name></param>
              <param group="SamplerParameterI"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param len="COMPSIZE(pname)">const <ptype>GLint</ptype> *<name>param</name></param>
-+            <param len="COMPSIZE(pname)" value_for="pname">const <ptype>GLint</ptype> *<name>param</name></param>
++            <param len="COMPSIZE(pname)" x_value_for="pname">const <ptype>GLint</ptype> *<name>param</name></param>
          </command>
          <command>
              <proto>void <name>glSamplerParameterIivEXT</name></proto>
@@ -64,7 +64,7 @@ checked against the OCaml array length.
              <param class="sampler"><ptype>GLuint</ptype> <name>sampler</name></param>
              <param group="SamplerParameterI"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param len="COMPSIZE(pname)">const <ptype>GLuint</ptype> *<name>param</name></param>
-+            <param len="COMPSIZE(pname)" value_for="pname">const <ptype>GLuint</ptype> *<name>param</name></param>
++            <param len="COMPSIZE(pname)" x_value_for="pname">const <ptype>GLuint</ptype> *<name>param</name></param>
          </command>
          <command>
              <proto>void <name>glSamplerParameterIuivEXT</name></proto>
@@ -73,14 +73,14 @@ checked against the OCaml array length.
              <param class="sampler"><ptype>GLuint</ptype> <name>sampler</name></param>
              <param group="SamplerParameterI"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param><ptype>GLint</ptype> <name>param</name></param>
-+            <param value_for="pname"><ptype>GLint</ptype> <name>param</name></param>
++            <param x_value_for="pname"><ptype>GLint</ptype> <name>param</name></param>
          </command>
          <command>
              <proto>void <name>glSamplerParameteriv</name></proto>
              <param class="sampler"><ptype>GLuint</ptype> <name>sampler</name></param>
              <param group="SamplerParameterI"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param len="COMPSIZE(pname)">const <ptype>GLint</ptype> *<name>param</name></param>
-+            <param len="COMPSIZE(pname)" value_for="pname">const <ptype>GLint</ptype> *<name>param</name></param>
++            <param len="COMPSIZE(pname)" x_value_for="pname">const <ptype>GLint</ptype> *<name>param</name></param>
          </command>
          <command>
              <proto>void <name>glScaled</name></proto>

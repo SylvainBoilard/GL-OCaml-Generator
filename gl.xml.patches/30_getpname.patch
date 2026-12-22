@@ -1,24 +1,24 @@
-This patch handles the GetPName selector group.  It adds value_for to the
+This patch handles the GetPName selector group.  It adds x_value_for to the
 seven GetPName getter commands (glGetBooleanv, glGetBooleani_v, glGetFloatv,
 glGetIntegerv, glGetIntegeri_v, glGetInteger64v, glGetInteger64i_v) so that
 their output length and element type depend on the selector, and adds
-value_length / value_type / value_group attributes to the GetPName enums so
-that the generated OCaml GADT and the C gl_enums_value_type[] table reflect
+x_value_length / x_value_type / x_value_group attributes to the GetPName enums so
+that the generated OCaml GADT and the C gl_enums_x_value_type[] table reflect
 the actual type of the value returned by the getters.
 
-value_length (output length != 1): GL_VIEWPORT / GL_SCISSOR_BOX /
+x_value_length (output length != 1): GL_VIEWPORT / GL_SCISSOR_BOX /
 GL_BLEND_COLOR / GL_COLOR_CLEAR_VALUE -> 4, GL_DEPTH_RANGE /
 GL_MAX_VIEWPORT_DIMS / GL_ALIASED_*_RANGE -> 2, GL_COMPRESSED_TEXTURE_FORMATS
 -> 0 = variable length.
 
-value_type="bool": enable/disable state flags and boolean masks (GL_CULL_FACE,
+x_value_type="bool": enable/disable state flags and boolean masks (GL_CULL_FACE,
 GL_DEPTH_TEST, GL_DEPTH_WRITEMASK, GL_STENCIL_TEST, GL_DITHER, GL_BLEND,
 GL_SCISSOR_TEST, GL_POLYGON_OFFSET_FILL, GL_SAMPLE_ALPHA_TO_COVERAGE,
 GL_SAMPLE_COVERAGE, GL_SAMPLE_COVERAGE_INVERT, GL_SHADER_COMPILER,
 GL_IMAGE_BINDING_LAYERED, GL_COLOR_WRITEMASK,
 GL_PRIMITIVE_RESTART_FOR_PATCHES_SUPPORTED).
 
-value_type="float": floating-point state values (GL_LINE_WIDTH,
+x_value_type="float": floating-point state values (GL_LINE_WIDTH,
 GL_DEPTH_CLEAR_VALUE, GL_COLOR_CLEAR_VALUE, GL_BLEND_COLOR,
 GL_POLYGON_OFFSET_UNITS, GL_POLYGON_OFFSET_FACTOR, GL_MAX_TEXTURE_LOD_BIAS,
 GL_SAMPLE_COVERAGE_VALUE, GL_DEPTH_RANGE, GL_ALIASED_POINT_SIZE_RANGE,
@@ -26,9 +26,9 @@ GL_ALIASED_LINE_WIDTH_RANGE, GL_MIN_SAMPLE_SHADING_VALUE,
 GL_MIN_FRAGMENT_INTERPOLATION_OFFSET, GL_MAX_FRAGMENT_INTERPOLATION_OFFSET,
 GL_MULTISAMPLE_LINE_WIDTH_RANGE, GL_MULTISAMPLE_LINE_WIDTH_GRANULARITY).
 
-value_type="int64": 64-bit timeout value (GL_MAX_SERVER_WAIT_TIMEOUT).
+x_value_type="int64": 64-bit timeout value (GL_MAX_SERVER_WAIT_TIMEOUT).
 
-value_group="...": enums returning a symbolic constant from another enum
+x_value_group="...": enums returning a symbolic constant from another enum
 group (GL_CULL_FACE_MODE->TriangleFace, GL_FRONT_FACE->FrontFaceDirection,
 GL_DEPTH_FUNC/GL_STENCIL_FUNC/GL_STENCIL_BACK_FUNC->DepthFunction,
 GL_STENCIL_*_FAIL/PASS_*->StencilOp, GL_READ_BUFFER->ReadBufferMode,
@@ -65,7 +65,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
  
          <enum value="0x0B20" name="GL_LINE_SMOOTH" group="GetPName,EnableCap"/>
 -        <enum value="0x0B21" name="GL_LINE_WIDTH" group="GetPName"/>
-+        <enum value="0x0B21" name="GL_LINE_WIDTH" group="GetPName" value_type="float"/>
++        <enum value="0x0B21" name="GL_LINE_WIDTH" group="GetPName" x_value_type="float"/>
          <enum value="0x0B22" name="GL_LINE_WIDTH_RANGE" group="GetPName"/>
          <enum value="0x0B22" name="GL_SMOOTH_LINE_WIDTH_RANGE" alias="GL_LINE_WIDTH_RANGE" group="GetPName"/>
          <enum value="0x0B23" name="GL_LINE_WIDTH_GRANULARITY" group="GetPName"/>
@@ -76,9 +76,9 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
 -        <enum value="0x0B44" name="GL_CULL_FACE" group="GetPName,EnableCap"/>
 -        <enum value="0x0B45" name="GL_CULL_FACE_MODE" group="GetPName"/>
 -        <enum value="0x0B46" name="GL_FRONT_FACE" group="GetPName"/>
-+        <enum value="0x0B44" name="GL_CULL_FACE" group="GetPName,EnableCap" value_type="bool"/>
-+        <enum value="0x0B45" name="GL_CULL_FACE_MODE" group="GetPName" value_group="TriangleFace"/>
-+        <enum value="0x0B46" name="GL_FRONT_FACE" group="GetPName" value_group="FrontFaceDirection"/>
++        <enum value="0x0B44" name="GL_CULL_FACE" group="GetPName,EnableCap" x_value_type="bool"/>
++        <enum value="0x0B45" name="GL_CULL_FACE_MODE" group="GetPName" x_value_group="TriangleFace"/>
++        <enum value="0x0B46" name="GL_FRONT_FACE" group="GetPName" x_value_group="FrontFaceDirection"/>
  
          <enum value="0x0B50" name="GL_LIGHTING" group="GetPName,EnableCap"/>
          <enum value="0x0B51" name="GL_LIGHT_MODEL_LOCAL_VIEWER" group="LightModelParameter,GetPName"/>
@@ -91,33 +91,33 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
 -        <enum value="0x0B72" name="GL_DEPTH_WRITEMASK" group="GetPName"/>
 -        <enum value="0x0B73" name="GL_DEPTH_CLEAR_VALUE" group="GetPName"/>
 -        <enum value="0x0B74" name="GL_DEPTH_FUNC" group="GetPName"/>
-+        <enum value="0x0B70" name="GL_DEPTH_RANGE" group="GetPName" value_length="2" value_type="float"/>
-+        <enum value="0x0B71" name="GL_DEPTH_TEST" group="GetPName,EnableCap" value_type="bool"/>
-+        <enum value="0x0B72" name="GL_DEPTH_WRITEMASK" group="GetPName" value_type="bool"/>
-+        <enum value="0x0B73" name="GL_DEPTH_CLEAR_VALUE" group="GetPName" value_type="float"/>
-+        <enum value="0x0B74" name="GL_DEPTH_FUNC" group="GetPName" value_group="DepthFunction"/>
++        <enum value="0x0B70" name="GL_DEPTH_RANGE" group="GetPName" x_value_length="2" x_value_type="float"/>
++        <enum value="0x0B71" name="GL_DEPTH_TEST" group="GetPName,EnableCap" x_value_type="bool"/>
++        <enum value="0x0B72" name="GL_DEPTH_WRITEMASK" group="GetPName" x_value_type="bool"/>
++        <enum value="0x0B73" name="GL_DEPTH_CLEAR_VALUE" group="GetPName" x_value_type="float"/>
++        <enum value="0x0B74" name="GL_DEPTH_FUNC" group="GetPName" x_value_group="DepthFunction"/>
  
          <enum value="0x0B80" name="GL_ACCUM_CLEAR_VALUE" group="GetPName"/>
  
 -        <enum value="0x0B90" name="GL_STENCIL_TEST" group="GetPName,EnableCap"/>
-+        <enum value="0x0B90" name="GL_STENCIL_TEST" group="GetPName,EnableCap" value_type="bool"/>
++        <enum value="0x0B90" name="GL_STENCIL_TEST" group="GetPName,EnableCap" x_value_type="bool"/>
          <enum value="0x0B91" name="GL_STENCIL_CLEAR_VALUE" group="GetPName"/>
 -        <enum value="0x0B92" name="GL_STENCIL_FUNC" group="GetPName"/>
-+        <enum value="0x0B92" name="GL_STENCIL_FUNC" group="GetPName" value_group="DepthFunction"/>
++        <enum value="0x0B92" name="GL_STENCIL_FUNC" group="GetPName" x_value_group="DepthFunction"/>
          <enum value="0x0B93" name="GL_STENCIL_VALUE_MASK" group="GetPName"/>
 -        <enum value="0x0B94" name="GL_STENCIL_FAIL" group="GetPName"/>
 -        <enum value="0x0B95" name="GL_STENCIL_PASS_DEPTH_FAIL" group="GetPName"/>
 -        <enum value="0x0B96" name="GL_STENCIL_PASS_DEPTH_PASS" group="GetPName"/>
-+        <enum value="0x0B94" name="GL_STENCIL_FAIL" group="GetPName" value_group="StencilOp"/>
-+        <enum value="0x0B95" name="GL_STENCIL_PASS_DEPTH_FAIL" group="GetPName" value_group="StencilOp"/>
-+        <enum value="0x0B96" name="GL_STENCIL_PASS_DEPTH_PASS" group="GetPName" value_group="StencilOp"/>
++        <enum value="0x0B94" name="GL_STENCIL_FAIL" group="GetPName" x_value_group="StencilOp"/>
++        <enum value="0x0B95" name="GL_STENCIL_PASS_DEPTH_FAIL" group="GetPName" x_value_group="StencilOp"/>
++        <enum value="0x0B96" name="GL_STENCIL_PASS_DEPTH_PASS" group="GetPName" x_value_group="StencilOp"/>
          <enum value="0x0B97" name="GL_STENCIL_REF" group="GetPName"/>
          <enum value="0x0B98" name="GL_STENCIL_WRITEMASK" group="GetPName"/>
  
          <enum value="0x0BA0" name="GL_MATRIX_MODE" group="GetPName"/>
          <enum value="0x0BA1" name="GL_NORMALIZE" group="GetPName,EnableCap"/>
 -        <enum value="0x0BA2" name="GL_VIEWPORT" group="GetPName"/>
-+        <enum value="0x0BA2" name="GL_VIEWPORT" group="GetPName" value_length="4"/>
++        <enum value="0x0BA2" name="GL_VIEWPORT" group="GetPName" x_value_length="4"/>
          <enum value="0x0BA3" name="GL_MODELVIEW_STACK_DEPTH" group="GetPName"/>
          <enum value="0x0BA3" name="GL_MODELVIEW0_STACK_DEPTH_EXT" group="GetPName"/>
          <enum value="0x0BA3" name="GL_PATH_MODELVIEW_STACK_DEPTH_NV"/>
@@ -126,12 +126,12 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x0BC2" name="GL_ALPHA_TEST_REF_QCOM" group="GetPName"/>
  
 -        <enum value="0x0BD0" name="GL_DITHER" group="GetPName,EnableCap"/>
-+        <enum value="0x0BD0" name="GL_DITHER" group="GetPName,EnableCap" value_type="bool"/>
++        <enum value="0x0BD0" name="GL_DITHER" group="GetPName,EnableCap" x_value_type="bool"/>
  
          <enum value="0x0BE0" name="GL_BLEND_DST" group="GetPName"/>
          <enum value="0x0BE1" name="GL_BLEND_SRC" group="GetPName"/>
 -        <enum value="0x0BE2" name="GL_BLEND" group="TextureEnvMode,EnableCap,GetPName"/>
-+        <enum value="0x0BE2" name="GL_BLEND" group="TextureEnvMode,EnableCap,GetPName" value_type="bool"/>
++        <enum value="0x0BE2" name="GL_BLEND" group="TextureEnvMode,EnableCap,GetPName" x_value_type="bool"/>
  
          <enum value="0x0BF0" name="GL_LOGIC_OP_MODE" group="GetPName"/>
          <enum value="0x0BF1" name="GL_INDEX_LOGIC_OP" group="GetPName,EnableCap"/>
@@ -140,21 +140,21 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x0C01" name="GL_DRAW_BUFFER" group="GetPName"/>
          <enum value="0x0C01" name="GL_DRAW_BUFFER_EXT" group="GetPName"/>
 -        <enum value="0x0C02" name="GL_READ_BUFFER" group="GetPName"/>
-+        <enum value="0x0C02" name="GL_READ_BUFFER" group="GetPName" value_group="ReadBufferMode"/>
++        <enum value="0x0C02" name="GL_READ_BUFFER" group="GetPName" x_value_group="ReadBufferMode"/>
          <enum value="0x0C02" name="GL_READ_BUFFER_EXT" group="GetPName"/>
          <enum value="0x0C02" name="GL_READ_BUFFER_NV" group="GetPName"/>
  
 -        <enum value="0x0C10" name="GL_SCISSOR_BOX" group="GetPName"/>
 -        <enum value="0x0C11" name="GL_SCISSOR_TEST" group="GetPName,EnableCap"/>
-+        <enum value="0x0C10" name="GL_SCISSOR_BOX" group="GetPName" value_length="4"/>
-+        <enum value="0x0C11" name="GL_SCISSOR_TEST" group="GetPName,EnableCap" value_type="bool"/>
++        <enum value="0x0C10" name="GL_SCISSOR_BOX" group="GetPName" x_value_length="4"/>
++        <enum value="0x0C11" name="GL_SCISSOR_TEST" group="GetPName,EnableCap" x_value_type="bool"/>
  
          <enum value="0x0C20" name="GL_INDEX_CLEAR_VALUE" group="GetPName"/>
          <enum value="0x0C21" name="GL_INDEX_WRITEMASK" group="GetPName"/>
 -        <enum value="0x0C22" name="GL_COLOR_CLEAR_VALUE" group="GetPName"/>
 -        <enum value="0x0C23" name="GL_COLOR_WRITEMASK" group="GetPName"/>
-+        <enum value="0x0C22" name="GL_COLOR_CLEAR_VALUE" group="GetPName" value_length="4" value_type="float"/>
-+        <enum value="0x0C23" name="GL_COLOR_WRITEMASK" group="GetPName" value_type="bool"/>
++        <enum value="0x0C22" name="GL_COLOR_CLEAR_VALUE" group="GetPName" x_value_length="4" x_value_type="float"/>
++        <enum value="0x0C23" name="GL_COLOR_WRITEMASK" group="GetPName" x_value_type="bool"/>
  
          <enum value="0x0C30" name="GL_INDEX_MODE" group="GetPName"/>
          <enum value="0x0C31" name="GL_RGBA_MODE" group="GetPName"/>
@@ -163,7 +163,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x0D38" name="GL_PATH_MAX_PROJECTION_STACK_DEPTH_NV"/>
          <enum value="0x0D39" name="GL_MAX_TEXTURE_STACK_DEPTH" group="GetPName"/>
 -        <enum value="0x0D3A" name="GL_MAX_VIEWPORT_DIMS" group="GetPName"/>
-+        <enum value="0x0D3A" name="GL_MAX_VIEWPORT_DIMS" group="GetPName" value_length="2"/>
++        <enum value="0x0D3A" name="GL_MAX_VIEWPORT_DIMS" group="GetPName" x_value_length="2"/>
          <enum value="0x0D3B" name="GL_MAX_CLIENT_ATTRIB_STACK_DEPTH" group="GetPName"/>
  
          <enum value="0x0D50" name="GL_SUBPIXEL_BITS" group="GetPName"/>
@@ -172,7 +172,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x2901" name="GL_REPEAT" group="TextureWrapMode"/>
              <unused start="0x2902" end="0x29FF" comment="Unused for TextureWrapMode"/>
 -        <enum value="0x2A00" name="GL_POLYGON_OFFSET_UNITS" group="GetPName"/>
-+        <enum value="0x2A00" name="GL_POLYGON_OFFSET_UNITS" group="GetPName" value_type="float"/>
++        <enum value="0x2A00" name="GL_POLYGON_OFFSET_UNITS" group="GetPName" x_value_type="float"/>
          <enum value="0x2A01" name="GL_POLYGON_OFFSET_POINT" group="GetPName,EnableCap"/>
          <enum value="0x2A01" name="GL_POLYGON_OFFSET_POINT_NV"/>
          <enum value="0x2A02" name="GL_POLYGON_OFFSET_LINE" group="GetPName,EnableCap"/>
@@ -181,7 +181,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x8004" name="GL_ONE_MINUS_CONSTANT_ALPHA" group="BlendingFactor"/>
          <enum value="0x8004" name="GL_ONE_MINUS_CONSTANT_ALPHA_EXT"/>
 -        <enum value="0x8005" name="GL_BLEND_COLOR" group="GetPName"/>
-+        <enum value="0x8005" name="GL_BLEND_COLOR" group="GetPName" value_length="4" value_type="float"/>
++        <enum value="0x8005" name="GL_BLEND_COLOR" group="GetPName" x_value_length="4" x_value_type="float"/>
          <enum value="0x8005" name="GL_BLEND_COLOR_EXT" group="GetPName"/>
          <enum value="0x8006" name="GL_FUNC_ADD" group="BlendEquationModeEXT"/>
          <enum value="0x8006" name="GL_FUNC_ADD_EXT" group="BlendEquationModeEXT"/>
@@ -190,11 +190,11 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x8008" name="GL_MAX" group="BlendEquationModeEXT"/>
          <enum value="0x8008" name="GL_MAX_EXT" group="BlendEquationModeEXT"/>
 -        <enum value="0x8009" name="GL_BLEND_EQUATION" group="GetPName"/>
-+        <enum value="0x8009" name="GL_BLEND_EQUATION" group="GetPName" value_group="BlendEquationModeEXT"/>
++        <enum value="0x8009" name="GL_BLEND_EQUATION" group="GetPName" x_value_group="BlendEquationModeEXT"/>
          <enum value="0x8009" name="GL_BLEND_EQUATION_EXT" group="GetPName"/>
          <enum value="0x8009" name="GL_BLEND_EQUATION_OES" group="GetPName"/>
 -        <enum value="0x8009" name="GL_BLEND_EQUATION_RGB" group="GetPName"/>
-+        <enum value="0x8009" name="GL_BLEND_EQUATION_RGB" group="GetPName" value_group="BlendEquationModeEXT"/>
++        <enum value="0x8009" name="GL_BLEND_EQUATION_RGB" group="GetPName" x_value_group="BlendEquationModeEXT"/>
          <enum value="0x8009" name="GL_BLEND_EQUATION_RGB_EXT"/>
          <enum value="0x8009" name="GL_BLEND_EQUATION_RGB_OES"/>
          <enum value="0x800A" name="GL_FUNC_SUBTRACT" group="BlendEquationModeEXT"/>
@@ -204,8 +204,8 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x8037" name="GL_POLYGON_OFFSET_EXT"/>
 -        <enum value="0x8037" name="GL_POLYGON_OFFSET_FILL" group="GetPName,EnableCap"/>
 -        <enum value="0x8038" name="GL_POLYGON_OFFSET_FACTOR" group="GetPName"/>
-+        <enum value="0x8037" name="GL_POLYGON_OFFSET_FILL" group="GetPName,EnableCap" value_type="bool"/>
-+        <enum value="0x8038" name="GL_POLYGON_OFFSET_FACTOR" group="GetPName" value_type="float"/>
++        <enum value="0x8037" name="GL_POLYGON_OFFSET_FILL" group="GetPName,EnableCap" x_value_type="bool"/>
++        <enum value="0x8038" name="GL_POLYGON_OFFSET_FACTOR" group="GetPName" x_value_type="float"/>
          <enum value="0x8038" name="GL_POLYGON_OFFSET_FACTOR_EXT"/>
          <enum value="0x8039" name="GL_POLYGON_OFFSET_BIAS_EXT" group="GetPName"/>
          <enum value="0x803A" name="GL_RESCALE_NORMAL"/>
@@ -214,7 +214,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x809D" name="GL_MULTISAMPLE_EXT"/>
          <enum value="0x809D" name="GL_MULTISAMPLE_SGIS" group="GetPName,EnableCap"/>
 -        <enum value="0x809E" name="GL_SAMPLE_ALPHA_TO_COVERAGE" group="EnableCap"/>
-+        <enum value="0x809E" name="GL_SAMPLE_ALPHA_TO_COVERAGE" group="EnableCap" value_type="bool"/>
++        <enum value="0x809E" name="GL_SAMPLE_ALPHA_TO_COVERAGE" group="EnableCap" x_value_type="bool"/>
          <enum value="0x809E" name="GL_SAMPLE_ALPHA_TO_COVERAGE_ARB"/>
          <enum value="0x809E" name="GL_SAMPLE_ALPHA_TO_MASK_EXT"/>
          <enum value="0x809E" name="GL_SAMPLE_ALPHA_TO_MASK_SGIS" group="GetPName,EnableCap"/>
@@ -223,7 +223,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x809F" name="GL_SAMPLE_ALPHA_TO_ONE_EXT"/>
          <enum value="0x809F" name="GL_SAMPLE_ALPHA_TO_ONE_SGIS" group="GetPName,EnableCap"/>
 -        <enum value="0x80A0" name="GL_SAMPLE_COVERAGE" group="EnableCap"/>
-+        <enum value="0x80A0" name="GL_SAMPLE_COVERAGE" group="EnableCap" value_type="bool"/>
++        <enum value="0x80A0" name="GL_SAMPLE_COVERAGE" group="EnableCap" x_value_type="bool"/>
          <enum value="0x80A0" name="GL_SAMPLE_COVERAGE_ARB"/>
          <enum value="0x80A0" name="GL_SAMPLE_MASK_EXT"/>
          <enum value="0x80A0" name="GL_SAMPLE_MASK_SGIS" group="GetPName,EnableCap"/>
@@ -232,12 +232,12 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x80A9" name="GL_SAMPLES_EXT"/>
          <enum value="0x80A9" name="GL_SAMPLES_SGIS" group="GetPName"/>
 -        <enum value="0x80AA" name="GL_SAMPLE_COVERAGE_VALUE" group="GetPName"/>
-+        <enum value="0x80AA" name="GL_SAMPLE_COVERAGE_VALUE" group="GetPName" value_type="float"/>
++        <enum value="0x80AA" name="GL_SAMPLE_COVERAGE_VALUE" group="GetPName" x_value_type="float"/>
          <enum value="0x80AA" name="GL_SAMPLE_COVERAGE_VALUE_ARB"/>
          <enum value="0x80AA" name="GL_SAMPLE_MASK_VALUE_EXT"/>
          <enum value="0x80AA" name="GL_SAMPLE_MASK_VALUE_SGIS" group="GetPName"/>
 -        <enum value="0x80AB" name="GL_SAMPLE_COVERAGE_INVERT" group="GetPName"/>
-+        <enum value="0x80AB" name="GL_SAMPLE_COVERAGE_INVERT" group="GetPName" value_type="bool"/>
++        <enum value="0x80AB" name="GL_SAMPLE_COVERAGE_INVERT" group="GetPName" x_value_type="bool"/>
          <enum value="0x80AB" name="GL_SAMPLE_COVERAGE_INVERT_ARB"/>
          <enum value="0x80AB" name="GL_SAMPLE_MASK_INVERT_EXT"/>
          <enum value="0x80AB" name="GL_SAMPLE_MASK_INVERT_SGIS" group="GetPName"/>
@@ -246,19 +246,19 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
      <enums namespace="GL" start="0x80C0" end="0x80CF" vendor="ZiiLabs">
              <unused start="0x80C0" end="0x80C7" vendor="ZiiLabs"/>
 -        <enum value="0x80C8" name="GL_BLEND_DST_RGB" group="GetPName"/>
-+        <enum value="0x80C8" name="GL_BLEND_DST_RGB" group="GetPName" value_group="BlendingFactor"/>
++        <enum value="0x80C8" name="GL_BLEND_DST_RGB" group="GetPName" x_value_group="BlendingFactor"/>
          <enum value="0x80C8" name="GL_BLEND_DST_RGB_EXT"/>
          <enum value="0x80C8" name="GL_BLEND_DST_RGB_OES"/>
 -        <enum value="0x80C9" name="GL_BLEND_SRC_RGB" group="GetPName"/>
-+        <enum value="0x80C9" name="GL_BLEND_SRC_RGB" group="GetPName" value_group="BlendingFactor"/>
++        <enum value="0x80C9" name="GL_BLEND_SRC_RGB" group="GetPName" x_value_group="BlendingFactor"/>
          <enum value="0x80C9" name="GL_BLEND_SRC_RGB_EXT"/>
          <enum value="0x80C9" name="GL_BLEND_SRC_RGB_OES"/>
 -        <enum value="0x80CA" name="GL_BLEND_DST_ALPHA" group="GetPName"/>
-+        <enum value="0x80CA" name="GL_BLEND_DST_ALPHA" group="GetPName" value_group="BlendingFactor"/>
++        <enum value="0x80CA" name="GL_BLEND_DST_ALPHA" group="GetPName" x_value_group="BlendingFactor"/>
          <enum value="0x80CA" name="GL_BLEND_DST_ALPHA_EXT"/>
          <enum value="0x80CA" name="GL_BLEND_DST_ALPHA_OES"/>
 -        <enum value="0x80CB" name="GL_BLEND_SRC_ALPHA" group="GetPName"/>
-+        <enum value="0x80CB" name="GL_BLEND_SRC_ALPHA" group="GetPName" value_group="BlendingFactor"/>
++        <enum value="0x80CB" name="GL_BLEND_SRC_ALPHA" group="GetPName" x_value_group="BlendingFactor"/>
          <enum value="0x80CB" name="GL_BLEND_SRC_ALPHA_EXT"/>
          <enum value="0x80CB" name="GL_BLEND_SRC_ALPHA_OES"/>
          <enum value="0x80CC" name="GL_422_EXT"/>
@@ -267,7 +267,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x8191" name="GL_GENERATE_MIPMAP" group="InternalFormatPName,TextureParameterName"/>
          <enum value="0x8191" name="GL_GENERATE_MIPMAP_SGIS" group="TextureParameterName,GetTextureParameter"/>
 -        <enum value="0x8192" name="GL_GENERATE_MIPMAP_HINT" group="HintTarget"/>
-+        <enum value="0x8192" name="GL_GENERATE_MIPMAP_HINT" group="HintTarget" value_group="HintMode"/>
++        <enum value="0x8192" name="GL_GENERATE_MIPMAP_HINT" group="HintTarget" x_value_group="HintMode"/>
          <enum value="0x8192" name="GL_GENERATE_MIPMAP_HINT_SGIS" group="HintTarget,GetPName"/>
              <unused start="0x8193" end="0x8193" comment="Incomplete extension SGIX_spotlight_cutoff"/>
              <!-- <enum value="0x8193" name="GL_SPOT_CUTOFF_DELTA_SGIX"/> -->
@@ -276,7 +276,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x8220" name="GL_BUFFER_STORAGE_FLAGS" group="BufferPNameARB"/>
          <enum value="0x8220" name="GL_BUFFER_STORAGE_FLAGS_EXT"/>
 -        <enum value="0x8221" name="GL_PRIMITIVE_RESTART_FOR_PATCHES_SUPPORTED" group="GetPName"/>
-+        <enum value="0x8221" name="GL_PRIMITIVE_RESTART_FOR_PATCHES_SUPPORTED" group="GetPName" value_type="bool"/>
++        <enum value="0x8221" name="GL_PRIMITIVE_RESTART_FOR_PATCHES_SUPPORTED" group="GetPName" x_value_type="bool"/>
          <enum value="0x8221" name="GL_PRIMITIVE_RESTART_FOR_PATCHES_SUPPORTED_OES"/>
          <enum value="0x8222" name="GL_INDEX"/>
              <unused start="0x8223" vendor="ARB" comment="GL_DEPTH_BUFFER = 0x8223 not actually used in the API"/>
@@ -285,7 +285,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x8255" name="GL_UNKNOWN_CONTEXT_RESET_EXT"/>
          <enum value="0x8255" name="GL_UNKNOWN_CONTEXT_RESET_KHR"/>
 -        <enum value="0x8256" name="GL_RESET_NOTIFICATION_STRATEGY" group="GetPName"/>
-+        <enum value="0x8256" name="GL_RESET_NOTIFICATION_STRATEGY" group="GetPName" value_group="ResetNotificationStrategy"/>
++        <enum value="0x8256" name="GL_RESET_NOTIFICATION_STRATEGY" group="GetPName" x_value_group="ResetNotificationStrategy"/>
          <enum value="0x8256" name="GL_RESET_NOTIFICATION_STRATEGY_ARB"/>
          <enum value="0x8256" name="GL_RESET_NOTIFICATION_STRATEGY_EXT"/>
          <enum value="0x8256" name="GL_RESET_NOTIFICATION_STRATEGY_KHR"/>
@@ -294,7 +294,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x825D" name="GL_VIEWPORT_BOUNDS_RANGE_NV"/>
          <enum value="0x825D" name="GL_VIEWPORT_BOUNDS_RANGE_OES"/>
 -        <enum value="0x825E" name="GL_LAYER_PROVOKING_VERTEX" group="GetPName"/>
-+        <enum value="0x825E" name="GL_LAYER_PROVOKING_VERTEX" group="GetPName" value_group="VertexProvokingMode"/>
++        <enum value="0x825E" name="GL_LAYER_PROVOKING_VERTEX" group="GetPName" x_value_group="VertexProvokingMode"/>
          <enum value="0x825E" name="GL_LAYER_PROVOKING_VERTEX_EXT"/>
          <enum value="0x825E" name="GL_LAYER_PROVOKING_VERTEX_OES"/>
          <enum value="0x825F" name="GL_VIEWPORT_INDEX_PROVOKING_VERTEX" group="GetPName"/>
@@ -304,8 +304,8 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
              <unused start="0x846C" vendor="SGI"/>
 -        <enum value="0x846D" name="GL_ALIASED_POINT_SIZE_RANGE" group="GetPName"/>
 -        <enum value="0x846E" name="GL_ALIASED_LINE_WIDTH_RANGE" group="GetPName"/>
-+        <enum value="0x846D" name="GL_ALIASED_POINT_SIZE_RANGE" group="GetPName" value_length="2" value_type="float"/>
-+        <enum value="0x846E" name="GL_ALIASED_LINE_WIDTH_RANGE" group="GetPName" value_length="2" value_type="float"/>
++        <enum value="0x846D" name="GL_ALIASED_POINT_SIZE_RANGE" group="GetPName" x_value_length="2" x_value_type="float"/>
++        <enum value="0x846E" name="GL_ALIASED_LINE_WIDTH_RANGE" group="GetPName" x_value_length="2" x_value_type="float"/>
              <unused start="0x846F" vendor="SGI"/>
      </enums>
  
@@ -314,7 +314,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x84DF" name="GL_TEXTURE31" group="TextureUnit,FragmentShaderTextureSourceATI"/>
          <enum value="0x84DF" name="GL_TEXTURE31_ARB"/>
 -        <enum value="0x84E0" name="GL_ACTIVE_TEXTURE" group="GetPName"/>
-+        <enum value="0x84E0" name="GL_ACTIVE_TEXTURE" group="GetPName" value_group="TextureUnit"/>
++        <enum value="0x84E0" name="GL_ACTIVE_TEXTURE" group="GetPName" x_value_group="TextureUnit"/>
          <enum value="0x84E0" name="GL_ACTIVE_TEXTURE_ARB"/>
          <enum value="0x84E1" name="GL_CLIENT_ACTIVE_TEXTURE"/>
          <enum value="0x84E1" name="GL_CLIENT_ACTIVE_TEXTURE_ARB"/>
@@ -323,7 +323,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x84FA" name="GL_UNSIGNED_INT_24_8_OES" group="PixelType"/>
              <unused start="0x84FB" end="0x84FC" vendor="NV"/>
 -        <enum value="0x84FD" name="GL_MAX_TEXTURE_LOD_BIAS" group="GetPName"/>
-+        <enum value="0x84FD" name="GL_MAX_TEXTURE_LOD_BIAS" group="GetPName" value_type="float"/>
++        <enum value="0x84FD" name="GL_MAX_TEXTURE_LOD_BIAS" group="GetPName" x_value_type="float"/>
          <enum value="0x84FD" name="GL_MAX_TEXTURE_LOD_BIAS_EXT"/>
          <enum value="0x84FE" name="GL_TEXTURE_MAX_ANISOTROPY" group="SamplerParameterF,TextureParameterName"/>
          <enum value="0x84FE" name="GL_TEXTURE_MAX_ANISOTROPY_EXT" alias="GL_TEXTURE_MAX_ANISOTROPY"/>
@@ -332,7 +332,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x86A2" name="GL_NUM_COMPRESSED_TEXTURE_FORMATS" group="GetPName"/>
          <enum value="0x86A2" name="GL_NUM_COMPRESSED_TEXTURE_FORMATS_ARB"/>
 -        <enum value="0x86A3" name="GL_COMPRESSED_TEXTURE_FORMATS" group="GetPName"/>
-+        <enum value="0x86A3" name="GL_COMPRESSED_TEXTURE_FORMATS" group="GetPName" value_length="0"/>
++        <enum value="0x86A3" name="GL_COMPRESSED_TEXTURE_FORMATS" group="GetPName" x_value_length="0"/>
          <enum value="0x86A3" name="GL_COMPRESSED_TEXTURE_FORMATS_ARB"/>
          <enum value="0x86A4" name="GL_MAX_VERTEX_UNITS_ARB"/>
          <enum value="0x86A4" name="GL_MAX_VERTEX_UNITS_OES"/>
@@ -341,16 +341,16 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x87FF" name="GL_PROGRAM_BINARY_FORMATS" group="GetPName"/>
          <enum value="0x87FF" name="GL_PROGRAM_BINARY_FORMATS_OES"/>
 -        <enum value="0x8800" name="GL_STENCIL_BACK_FUNC" group="GetPName"/>
-+        <enum value="0x8800" name="GL_STENCIL_BACK_FUNC" group="GetPName" value_group="DepthFunction"/>
++        <enum value="0x8800" name="GL_STENCIL_BACK_FUNC" group="GetPName" x_value_group="DepthFunction"/>
          <enum value="0x8800" name="GL_STENCIL_BACK_FUNC_ATI"/>
 -        <enum value="0x8801" name="GL_STENCIL_BACK_FAIL" group="GetPName"/>
-+        <enum value="0x8801" name="GL_STENCIL_BACK_FAIL" group="GetPName" value_group="StencilOp"/>
++        <enum value="0x8801" name="GL_STENCIL_BACK_FAIL" group="GetPName" x_value_group="StencilOp"/>
          <enum value="0x8801" name="GL_STENCIL_BACK_FAIL_ATI"/>
 -        <enum value="0x8802" name="GL_STENCIL_BACK_PASS_DEPTH_FAIL" group="GetPName"/>
-+        <enum value="0x8802" name="GL_STENCIL_BACK_PASS_DEPTH_FAIL" group="GetPName" value_group="StencilOp"/>
++        <enum value="0x8802" name="GL_STENCIL_BACK_PASS_DEPTH_FAIL" group="GetPName" x_value_group="StencilOp"/>
          <enum value="0x8802" name="GL_STENCIL_BACK_PASS_DEPTH_FAIL_ATI"/>
 -        <enum value="0x8803" name="GL_STENCIL_BACK_PASS_DEPTH_PASS" group="GetPName"/>
-+        <enum value="0x8803" name="GL_STENCIL_BACK_PASS_DEPTH_PASS" group="GetPName" value_group="StencilOp"/>
++        <enum value="0x8803" name="GL_STENCIL_BACK_PASS_DEPTH_PASS" group="GetPName" x_value_group="StencilOp"/>
          <enum value="0x8803" name="GL_STENCIL_BACK_PASS_DEPTH_PASS_ATI"/>
          <enum value="0x8804" name="GL_FRAGMENT_PROGRAM_ARB" group="ProgramTarget"/>
          <enum value="0x8805" name="GL_PROGRAM_ALU_INSTRUCTIONS_ARB"/>
@@ -359,97 +359,97 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x8824" name="GL_MAX_DRAW_BUFFERS_EXT"/>
          <enum value="0x8824" name="GL_MAX_DRAW_BUFFERS_NV"/>
 -        <enum value="0x8825" name="GL_DRAW_BUFFER0" group="GetPName"/>
-+        <enum value="0x8825" name="GL_DRAW_BUFFER0" group="GetPName" value_group="DrawBufferMode"/>
++        <enum value="0x8825" name="GL_DRAW_BUFFER0" group="GetPName" x_value_group="DrawBufferMode"/>
          <enum value="0x8825" name="GL_DRAW_BUFFER0_ARB"/>
          <enum value="0x8825" name="GL_DRAW_BUFFER0_ATI"/>
          <enum value="0x8825" name="GL_DRAW_BUFFER0_EXT"/>
          <enum value="0x8825" name="GL_DRAW_BUFFER0_NV"/>
 -        <enum value="0x8826" name="GL_DRAW_BUFFER1" group="GetPName"/>
-+        <enum value="0x8826" name="GL_DRAW_BUFFER1" group="GetPName" value_group="DrawBufferMode"/>
++        <enum value="0x8826" name="GL_DRAW_BUFFER1" group="GetPName" x_value_group="DrawBufferMode"/>
          <enum value="0x8826" name="GL_DRAW_BUFFER1_ARB"/>
          <enum value="0x8826" name="GL_DRAW_BUFFER1_ATI"/>
          <enum value="0x8826" name="GL_DRAW_BUFFER1_EXT"/>
          <enum value="0x8826" name="GL_DRAW_BUFFER1_NV"/>
 -        <enum value="0x8827" name="GL_DRAW_BUFFER2" group="GetPName"/>
-+        <enum value="0x8827" name="GL_DRAW_BUFFER2" group="GetPName" value_group="DrawBufferMode"/>
++        <enum value="0x8827" name="GL_DRAW_BUFFER2" group="GetPName" x_value_group="DrawBufferMode"/>
          <enum value="0x8827" name="GL_DRAW_BUFFER2_ARB"/>
          <enum value="0x8827" name="GL_DRAW_BUFFER2_ATI"/>
          <enum value="0x8827" name="GL_DRAW_BUFFER2_EXT"/>
          <enum value="0x8827" name="GL_DRAW_BUFFER2_NV"/>
 -        <enum value="0x8828" name="GL_DRAW_BUFFER3" group="GetPName"/>
-+        <enum value="0x8828" name="GL_DRAW_BUFFER3" group="GetPName" value_group="DrawBufferMode"/>
++        <enum value="0x8828" name="GL_DRAW_BUFFER3" group="GetPName" x_value_group="DrawBufferMode"/>
          <enum value="0x8828" name="GL_DRAW_BUFFER3_ARB"/>
          <enum value="0x8828" name="GL_DRAW_BUFFER3_ATI"/>
          <enum value="0x8828" name="GL_DRAW_BUFFER3_EXT"/>
          <enum value="0x8828" name="GL_DRAW_BUFFER3_NV"/>
 -        <enum value="0x8829" name="GL_DRAW_BUFFER4" group="GetPName"/>
-+        <enum value="0x8829" name="GL_DRAW_BUFFER4" group="GetPName" value_group="DrawBufferMode"/>
++        <enum value="0x8829" name="GL_DRAW_BUFFER4" group="GetPName" x_value_group="DrawBufferMode"/>
          <enum value="0x8829" name="GL_DRAW_BUFFER4_ARB"/>
          <enum value="0x8829" name="GL_DRAW_BUFFER4_ATI"/>
          <enum value="0x8829" name="GL_DRAW_BUFFER4_EXT"/>
          <enum value="0x8829" name="GL_DRAW_BUFFER4_NV"/>
 -        <enum value="0x882A" name="GL_DRAW_BUFFER5" group="GetPName"/>
-+        <enum value="0x882A" name="GL_DRAW_BUFFER5" group="GetPName" value_group="DrawBufferMode"/>
++        <enum value="0x882A" name="GL_DRAW_BUFFER5" group="GetPName" x_value_group="DrawBufferMode"/>
          <enum value="0x882A" name="GL_DRAW_BUFFER5_ARB"/>
          <enum value="0x882A" name="GL_DRAW_BUFFER5_ATI"/>
          <enum value="0x882A" name="GL_DRAW_BUFFER5_EXT"/>
          <enum value="0x882A" name="GL_DRAW_BUFFER5_NV"/>
 -        <enum value="0x882B" name="GL_DRAW_BUFFER6" group="GetPName"/>
-+        <enum value="0x882B" name="GL_DRAW_BUFFER6" group="GetPName" value_group="DrawBufferMode"/>
++        <enum value="0x882B" name="GL_DRAW_BUFFER6" group="GetPName" x_value_group="DrawBufferMode"/>
          <enum value="0x882B" name="GL_DRAW_BUFFER6_ARB"/>
          <enum value="0x882B" name="GL_DRAW_BUFFER6_ATI"/>
          <enum value="0x882B" name="GL_DRAW_BUFFER6_EXT"/>
          <enum value="0x882B" name="GL_DRAW_BUFFER6_NV"/>
 -        <enum value="0x882C" name="GL_DRAW_BUFFER7" group="GetPName"/>
-+        <enum value="0x882C" name="GL_DRAW_BUFFER7" group="GetPName" value_group="DrawBufferMode"/>
++        <enum value="0x882C" name="GL_DRAW_BUFFER7" group="GetPName" x_value_group="DrawBufferMode"/>
          <enum value="0x882C" name="GL_DRAW_BUFFER7_ARB"/>
          <enum value="0x882C" name="GL_DRAW_BUFFER7_ATI"/>
          <enum value="0x882C" name="GL_DRAW_BUFFER7_EXT"/>
          <enum value="0x882C" name="GL_DRAW_BUFFER7_NV"/>
 -        <enum value="0x882D" name="GL_DRAW_BUFFER8" group="GetPName"/>
-+        <enum value="0x882D" name="GL_DRAW_BUFFER8" group="GetPName" value_group="DrawBufferMode"/>
++        <enum value="0x882D" name="GL_DRAW_BUFFER8" group="GetPName" x_value_group="DrawBufferMode"/>
          <enum value="0x882D" name="GL_DRAW_BUFFER8_ARB"/>
          <enum value="0x882D" name="GL_DRAW_BUFFER8_ATI"/>
          <enum value="0x882D" name="GL_DRAW_BUFFER8_EXT"/>
          <enum value="0x882D" name="GL_DRAW_BUFFER8_NV"/>
 -        <enum value="0x882E" name="GL_DRAW_BUFFER9" group="GetPName"/>
-+        <enum value="0x882E" name="GL_DRAW_BUFFER9" group="GetPName" value_group="DrawBufferMode"/>
++        <enum value="0x882E" name="GL_DRAW_BUFFER9" group="GetPName" x_value_group="DrawBufferMode"/>
          <enum value="0x882E" name="GL_DRAW_BUFFER9_ARB"/>
          <enum value="0x882E" name="GL_DRAW_BUFFER9_ATI"/>
          <enum value="0x882E" name="GL_DRAW_BUFFER9_EXT"/>
          <enum value="0x882E" name="GL_DRAW_BUFFER9_NV"/>
 -        <enum value="0x882F" name="GL_DRAW_BUFFER10" group="GetPName"/>
-+        <enum value="0x882F" name="GL_DRAW_BUFFER10" group="GetPName" value_group="DrawBufferMode"/>
++        <enum value="0x882F" name="GL_DRAW_BUFFER10" group="GetPName" x_value_group="DrawBufferMode"/>
          <enum value="0x882F" name="GL_DRAW_BUFFER10_ARB"/>
          <enum value="0x882F" name="GL_DRAW_BUFFER10_ATI"/>
          <enum value="0x882F" name="GL_DRAW_BUFFER10_EXT"/>
          <enum value="0x882F" name="GL_DRAW_BUFFER10_NV"/>
 -        <enum value="0x8830" name="GL_DRAW_BUFFER11" group="GetPName"/>
-+        <enum value="0x8830" name="GL_DRAW_BUFFER11" group="GetPName" value_group="DrawBufferMode"/>
++        <enum value="0x8830" name="GL_DRAW_BUFFER11" group="GetPName" x_value_group="DrawBufferMode"/>
          <enum value="0x8830" name="GL_DRAW_BUFFER11_ARB"/>
          <enum value="0x8830" name="GL_DRAW_BUFFER11_ATI"/>
          <enum value="0x8830" name="GL_DRAW_BUFFER11_EXT"/>
          <enum value="0x8830" name="GL_DRAW_BUFFER11_NV"/>
 -        <enum value="0x8831" name="GL_DRAW_BUFFER12" group="GetPName"/>
-+        <enum value="0x8831" name="GL_DRAW_BUFFER12" group="GetPName" value_group="DrawBufferMode"/>
++        <enum value="0x8831" name="GL_DRAW_BUFFER12" group="GetPName" x_value_group="DrawBufferMode"/>
          <enum value="0x8831" name="GL_DRAW_BUFFER12_ARB"/>
          <enum value="0x8831" name="GL_DRAW_BUFFER12_ATI"/>
          <enum value="0x8831" name="GL_DRAW_BUFFER12_EXT"/>
          <enum value="0x8831" name="GL_DRAW_BUFFER12_NV"/>
 -        <enum value="0x8832" name="GL_DRAW_BUFFER13" group="GetPName"/>
-+        <enum value="0x8832" name="GL_DRAW_BUFFER13" group="GetPName" value_group="DrawBufferMode"/>
++        <enum value="0x8832" name="GL_DRAW_BUFFER13" group="GetPName" x_value_group="DrawBufferMode"/>
          <enum value="0x8832" name="GL_DRAW_BUFFER13_ARB"/>
          <enum value="0x8832" name="GL_DRAW_BUFFER13_ATI"/>
          <enum value="0x8832" name="GL_DRAW_BUFFER13_EXT"/>
          <enum value="0x8832" name="GL_DRAW_BUFFER13_NV"/>
 -        <enum value="0x8833" name="GL_DRAW_BUFFER14" group="GetPName"/>
-+        <enum value="0x8833" name="GL_DRAW_BUFFER14" group="GetPName" value_group="DrawBufferMode"/>
++        <enum value="0x8833" name="GL_DRAW_BUFFER14" group="GetPName" x_value_group="DrawBufferMode"/>
          <enum value="0x8833" name="GL_DRAW_BUFFER14_ARB"/>
          <enum value="0x8833" name="GL_DRAW_BUFFER14_ATI"/>
          <enum value="0x8833" name="GL_DRAW_BUFFER14_EXT"/>
          <enum value="0x8833" name="GL_DRAW_BUFFER14_NV"/>
 -        <enum value="0x8834" name="GL_DRAW_BUFFER15" group="GetPName"/>
-+        <enum value="0x8834" name="GL_DRAW_BUFFER15" group="GetPName" value_group="DrawBufferMode"/>
++        <enum value="0x8834" name="GL_DRAW_BUFFER15" group="GetPName" x_value_group="DrawBufferMode"/>
          <enum value="0x8834" name="GL_DRAW_BUFFER15_ARB"/>
          <enum value="0x8834" name="GL_DRAW_BUFFER15_ATI"/>
          <enum value="0x8834" name="GL_DRAW_BUFFER15_EXT"/>
@@ -458,7 +458,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x8837" name="GL_COMPRESSED_LUMINANCE_ALPHA_3DC_ATI" comment="Defined by Mesa but not ATI"/>
              <unused start="0x8838" end="0x883C" vendor="AMD"/>
 -        <enum value="0x883D" name="GL_BLEND_EQUATION_ALPHA" group="GetPName"/>
-+        <enum value="0x883D" name="GL_BLEND_EQUATION_ALPHA" group="GetPName" value_group="BlendEquationModeEXT"/>
++        <enum value="0x883D" name="GL_BLEND_EQUATION_ALPHA" group="GetPName" x_value_group="BlendEquationModeEXT"/>
          <enum value="0x883D" name="GL_BLEND_EQUATION_ALPHA_EXT"/>
          <enum value="0x883D" name="GL_BLEND_EQUATION_ALPHA_OES"/>
              <unused start="0x883E" vendor="AMD"/>
@@ -467,7 +467,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x8B8A" name="GL_ACTIVE_ATTRIBUTE_MAX_LENGTH" group="ProgramPropertyARB"/>
          <enum value="0x8B8A" name="GL_OBJECT_ACTIVE_ATTRIBUTE_MAX_LENGTH_ARB"/>
 -        <enum value="0x8B8B" name="GL_FRAGMENT_SHADER_DERIVATIVE_HINT" group="HintTarget,GetPName"/>
-+        <enum value="0x8B8B" name="GL_FRAGMENT_SHADER_DERIVATIVE_HINT" group="HintTarget,GetPName" value_group="HintMode"/>
++        <enum value="0x8B8B" name="GL_FRAGMENT_SHADER_DERIVATIVE_HINT" group="HintTarget,GetPName" x_value_group="HintMode"/>
          <enum value="0x8B8B" name="GL_FRAGMENT_SHADER_DERIVATIVE_HINT_ARB" group="HintTarget"/>
          <enum value="0x8B8B" name="GL_FRAGMENT_SHADER_DERIVATIVE_HINT_OES" group="HintTarget"/>
          <enum value="0x8B8C" name="GL_SHADING_LANGUAGE_VERSION" group="StringName"/>
@@ -476,10 +476,10 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x8B98" name="GL_PALETTE8_RGBA4_OES"/>
          <enum value="0x8B99" name="GL_PALETTE8_RGB5_A1_OES"/>
 -        <enum value="0x8B9A" name="GL_IMPLEMENTATION_COLOR_READ_TYPE" group="GetFramebufferParameter,GetPName"/>
-+        <enum value="0x8B9A" name="GL_IMPLEMENTATION_COLOR_READ_TYPE" group="GetFramebufferParameter,GetPName" value_group="PixelType"/>
++        <enum value="0x8B9A" name="GL_IMPLEMENTATION_COLOR_READ_TYPE" group="GetFramebufferParameter,GetPName" x_value_group="PixelType"/>
          <enum value="0x8B9A" name="GL_IMPLEMENTATION_COLOR_READ_TYPE_OES"/>
 -        <enum value="0x8B9B" name="GL_IMPLEMENTATION_COLOR_READ_FORMAT" group="GetFramebufferParameter,GetPName"/>
-+        <enum value="0x8B9B" name="GL_IMPLEMENTATION_COLOR_READ_FORMAT" group="GetFramebufferParameter,GetPName" value_group="PixelFormat"/>
++        <enum value="0x8B9B" name="GL_IMPLEMENTATION_COLOR_READ_FORMAT" group="GetFramebufferParameter,GetPName" x_value_group="PixelFormat"/>
          <enum value="0x8B9B" name="GL_IMPLEMENTATION_COLOR_READ_FORMAT_OES"/>
          <enum value="0x8B9C" name="GL_POINT_SIZE_ARRAY_OES"/>
          <enum value="0x8B9D" name="GL_TEXTURE_CROP_RECT_OES"/>
@@ -488,7 +488,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x8C36" name="GL_SAMPLE_SHADING_ARB"/>
          <enum value="0x8C36" name="GL_SAMPLE_SHADING_OES"/>
 -        <enum value="0x8C37" name="GL_MIN_SAMPLE_SHADING_VALUE" group="GetPName"/>
-+        <enum value="0x8C37" name="GL_MIN_SAMPLE_SHADING_VALUE" group="GetPName" value_type="float"/>
++        <enum value="0x8C37" name="GL_MIN_SAMPLE_SHADING_VALUE" group="GetPName" x_value_type="float"/>
          <enum value="0x8C37" name="GL_MIN_SAMPLE_SHADING_VALUE_ARB"/>
          <enum value="0x8C37" name="GL_MIN_SAMPLE_SHADING_VALUE_OES"/>
              <unused start="0x8C38" end="0x8C39" vendor="NV"/>
@@ -497,7 +497,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x8DF8" name="GL_SHADER_BINARY_FORMATS" group="GetPName"/>
          <enum value="0x8DF9" name="GL_NUM_SHADER_BINARY_FORMATS" group="GetPName"/>
 -        <enum value="0x8DFA" name="GL_SHADER_COMPILER" group="GetPName"/>
-+        <enum value="0x8DFA" name="GL_SHADER_COMPILER" group="GetPName" value_type="bool"/>
++        <enum value="0x8DFA" name="GL_SHADER_COMPILER" group="GetPName" x_value_type="bool"/>
          <enum value="0x8DFB" name="GL_MAX_VERTEX_UNIFORM_VECTORS" group="GetPName"/>
          <enum value="0x8DFC" name="GL_MAX_VARYING_VECTORS" group="GetPName"/>
          <enum value="0x8DFD" name="GL_MAX_FRAGMENT_UNIFORM_VECTORS" group="GetPName"/>
@@ -506,11 +506,11 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x8E5A" name="GL_MAX_GEOMETRY_SHADER_INVOCATIONS_EXT"/>
          <enum value="0x8E5A" name="GL_MAX_GEOMETRY_SHADER_INVOCATIONS_OES"/>
 -        <enum value="0x8E5B" name="GL_MIN_FRAGMENT_INTERPOLATION_OFFSET" group="GetPName"/>
-+        <enum value="0x8E5B" name="GL_MIN_FRAGMENT_INTERPOLATION_OFFSET" group="GetPName" value_type="float"/>
++        <enum value="0x8E5B" name="GL_MIN_FRAGMENT_INTERPOLATION_OFFSET" group="GetPName" x_value_type="float"/>
          <enum value="0x8E5B" name="GL_MIN_FRAGMENT_INTERPOLATION_OFFSET_OES"/>
          <enum value="0x8E5B" name="GL_MIN_FRAGMENT_INTERPOLATION_OFFSET_NV"/>
 -        <enum value="0x8E5C" name="GL_MAX_FRAGMENT_INTERPOLATION_OFFSET" group="GetPName"/>
-+        <enum value="0x8E5C" name="GL_MAX_FRAGMENT_INTERPOLATION_OFFSET" group="GetPName" value_type="float"/>
++        <enum value="0x8E5C" name="GL_MAX_FRAGMENT_INTERPOLATION_OFFSET" group="GetPName" x_value_type="float"/>
          <enum value="0x8E5C" name="GL_MAX_FRAGMENT_INTERPOLATION_OFFSET_OES"/>
          <enum value="0x8E5C" name="GL_MAX_FRAGMENT_INTERPOLATION_OFFSET_NV"/>
          <enum value="0x8E5D" name="GL_FRAGMENT_INTERPOLATION_OFFSET_BITS" group="GetPName"/>
@@ -519,7 +519,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x8F3B" name="GL_IMAGE_BINDING_LEVEL" group="GetPName"/>
          <enum value="0x8F3B" name="GL_IMAGE_BINDING_LEVEL_EXT"/>
 -        <enum value="0x8F3C" name="GL_IMAGE_BINDING_LAYERED" group="GetPName"/>
-+        <enum value="0x8F3C" name="GL_IMAGE_BINDING_LAYERED" group="GetPName" value_type="bool"/>
++        <enum value="0x8F3C" name="GL_IMAGE_BINDING_LAYERED" group="GetPName" x_value_type="bool"/>
          <enum value="0x8F3C" name="GL_IMAGE_BINDING_LAYERED_EXT"/>
          <enum value="0x8F3D" name="GL_IMAGE_BINDING_LAYER" group="GetPName"/>
          <enum value="0x8F3D" name="GL_IMAGE_BINDING_LAYER_EXT"/>
@@ -528,7 +528,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x906D" name="GL_MAX_IMAGE_SAMPLES"/>
          <enum value="0x906D" name="GL_MAX_IMAGE_SAMPLES_EXT"/>
 -        <enum value="0x906E" name="GL_IMAGE_BINDING_FORMAT" group="GetPName"/>
-+        <enum value="0x906E" name="GL_IMAGE_BINDING_FORMAT" group="GetPName" value_group="InternalFormat"/>
++        <enum value="0x906E" name="GL_IMAGE_BINDING_FORMAT" group="GetPName" x_value_group="InternalFormat"/>
          <enum value="0x906E" name="GL_IMAGE_BINDING_FORMAT_EXT"/>
          <enum value="0x906F" name="GL_RGB10_A2UI" group="InternalFormat,SizedInternalFormat"/>
          <enum value="0x9070" name="GL_PATH_FORMAT_SVG_NV" group="PathStringFormat"/>
@@ -537,7 +537,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x910F" name="GL_MAX_DEPTH_TEXTURE_SAMPLES" group="GetPName"/>
          <enum value="0x9110" name="GL_MAX_INTEGER_SAMPLES" group="GetPName"/>
 -        <enum value="0x9111" name="GL_MAX_SERVER_WAIT_TIMEOUT" group="GetPName"/>
-+        <enum value="0x9111" name="GL_MAX_SERVER_WAIT_TIMEOUT" group="GetPName" value_type="int64"/>
++        <enum value="0x9111" name="GL_MAX_SERVER_WAIT_TIMEOUT" group="GetPName" x_value_type="int64"/>
          <enum value="0x9111" name="GL_MAX_SERVER_WAIT_TIMEOUT_APPLE"/>
          <enum value="0x9112" name="GL_OBJECT_TYPE" group="SyncParameterName"/>
          <enum value="0x9112" name="GL_OBJECT_TYPE_APPLE"/>
@@ -546,10 +546,10 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
          <enum value="0x9380" name="GL_NUM_SAMPLE_COUNTS" group="InternalFormatPName"/>
          <enum value="0x9381" name="GL_MULTISAMPLE_LINE_WIDTH_RANGE_ARB"/>
 -        <enum value="0x9381" name="GL_MULTISAMPLE_LINE_WIDTH_RANGE" group="GetPName"/>
-+        <enum value="0x9381" name="GL_MULTISAMPLE_LINE_WIDTH_RANGE" group="GetPName" value_type="float"/>
++        <enum value="0x9381" name="GL_MULTISAMPLE_LINE_WIDTH_RANGE" group="GetPName" x_value_type="float"/>
          <enum value="0x9382" name="GL_MULTISAMPLE_LINE_WIDTH_GRANULARITY_ARB"/>
 -        <enum value="0x9382" name="GL_MULTISAMPLE_LINE_WIDTH_GRANULARITY" group="GetPName"/>
-+        <enum value="0x9382" name="GL_MULTISAMPLE_LINE_WIDTH_GRANULARITY" group="GetPName" value_type="float"/>
++        <enum value="0x9382" name="GL_MULTISAMPLE_LINE_WIDTH_GRANULARITY" group="GetPName" x_value_type="float"/>
          <enum value="0x9383" name="GL_VIEW_CLASS_EAC_R11"/>
          <enum value="0x9384" name="GL_VIEW_CLASS_EAC_RG11"/>
          <enum value="0x9385" name="GL_VIEW_CLASS_ETC2_RGB"/>
@@ -558,13 +558,13 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
              <param group="GetPName"><ptype>GLenum</ptype> <name>target</name></param>
              <param><ptype>GLuint</ptype> <name>index</name></param>
 -            <param len="COMPSIZE(target)"><ptype>GLboolean</ptype> *<name>data</name></param>
-+            <param len="COMPSIZE(target)" value_for="target"><ptype>GLboolean</ptype> *<name>data</name></param>
++            <param len="COMPSIZE(target)" x_value_for="target"><ptype>GLboolean</ptype> *<name>data</name></param>
          </command>
          <command>
              <proto>void <name>glGetBooleanv</name></proto>
              <param group="GetPName"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param len="COMPSIZE(pname)"><ptype>GLboolean</ptype> *<name>data</name></param>
-+            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLboolean</ptype> *<name>data</name></param>
++            <param len="COMPSIZE(pname)" x_value_for="pname"><ptype>GLboolean</ptype> *<name>data</name></param>
              <glx type="single" opcode="112"/>
          </command>
          <command>
@@ -573,7 +573,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
              <proto>void <name>glGetFloatv</name></proto>
              <param group="GetPName"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param len="COMPSIZE(pname)"><ptype>GLfloat</ptype> *<name>data</name></param>
-+            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLfloat</ptype> *<name>data</name></param>
++            <param len="COMPSIZE(pname)" x_value_for="pname"><ptype>GLfloat</ptype> *<name>data</name></param>
              <glx type="single" opcode="116"/>
          </command>
          <command>
@@ -582,13 +582,13 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
              <param group="GetPName"><ptype>GLenum</ptype> <name>target</name></param>
              <param><ptype>GLuint</ptype> <name>index</name></param>
 -            <param len="COMPSIZE(target)"><ptype>GLint64</ptype> *<name>data</name></param>
-+            <param len="COMPSIZE(target)" value_for="target"><ptype>GLint64</ptype> *<name>data</name></param>
++            <param len="COMPSIZE(target)" x_value_for="target"><ptype>GLint64</ptype> *<name>data</name></param>
          </command>
          <command>
              <proto>void <name>glGetInteger64v</name></proto>
              <param group="GetPName"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param len="COMPSIZE(pname)"><ptype>GLint64</ptype> *<name>data</name></param>
-+            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLint64</ptype> *<name>data</name></param>
++            <param len="COMPSIZE(pname)" x_value_for="pname"><ptype>GLint64</ptype> *<name>data</name></param>
          </command>
          <command>
              <proto>void <name>glGetInteger64vAPPLE</name></proto>
@@ -597,7 +597,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
              <param group="GetPName"><ptype>GLenum</ptype> <name>target</name></param>
              <param><ptype>GLuint</ptype> <name>index</name></param>
 -            <param len="COMPSIZE(target)"><ptype>GLint</ptype> *<name>data</name></param>
-+            <param len="COMPSIZE(target)" value_for="target"><ptype>GLint</ptype> *<name>data</name></param>
++            <param len="COMPSIZE(target)" x_value_for="target"><ptype>GLint</ptype> *<name>data</name></param>
          </command>
          <command>
              <proto>void <name>glGetIntegeri_vEXT</name></proto>
@@ -606,7 +606,7 @@ Types were verified against the Khronos OpenGL ES 3.x documentation
              <proto>void <name>glGetIntegerv</name></proto>
              <param group="GetPName"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param len="COMPSIZE(pname)"><ptype>GLint</ptype> *<name>data</name></param>
-+            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLint</ptype> *<name>data</name></param>
++            <param len="COMPSIZE(pname)" x_value_for="pname"><ptype>GLint</ptype> *<name>data</name></param>
              <glx type="single" opcode="117"/>
          </command>
          <command>

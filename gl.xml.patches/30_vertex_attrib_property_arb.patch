@@ -1,16 +1,16 @@
-This patch types the VertexAttribPropertyARB enums (value_type) and adds
-value_for="pname" to the output parameters of glGetVertexAttribfv and
+This patch types the VertexAttribPropertyARB enums (x_value_type) and adds
+x_value_for="pname" to the output parameters of glGetVertexAttribfv and
 glGetVertexAttribiv, so that the payload type and length depend on the
 selector.
 
 GL_CURRENT_VERTEX_ATTRIB naturally returns 4 floats: it gets
-value_type="float" value_length="4".  getVertexAttribiv/Iiv/Iuiv with this
+x_value_type="float" x_value_length="4".  getVertexAttribiv/Iiv/Iuiv with this
 pname raise Invalid_argument at runtime (a float payload requires the fv
 variant).
 
 The output length of glGetVertexAttribfv / glGetVertexAttribiv depends on
 the pname: len="4" is replaced by len="COMPSIZE(pname)".  All other enums
-of the group keep the default value_length 1, so getVertexAttribiv returns
+of the group keep the default x_value_length 1, so getVertexAttribiv returns
 1 element for scalar pnames, while getVertexAttribfv returns 4 floats for
 GL_CURRENT_VERTEX_ATTRIB.
 --- a/gl.xml
@@ -20,7 +20,7 @@ GL_CURRENT_VERTEX_ATTRIB.
          <enum value="0x8620" name="GL_VERTEX_PROGRAM_NV"/>
          <enum value="0x8621" name="GL_VERTEX_STATE_PROGRAM_NV"/>
 -        <enum value="0x8622" name="GL_VERTEX_ATTRIB_ARRAY_ENABLED" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName"/>
-+        <enum value="0x8622" name="GL_VERTEX_ATTRIB_ARRAY_ENABLED" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName" value_type="bool"/>
++        <enum value="0x8622" name="GL_VERTEX_ATTRIB_ARRAY_ENABLED" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName" x_value_type="bool"/>
          <enum value="0x8622" name="GL_VERTEX_ATTRIB_ARRAY_ENABLED_ARB"/>
          <enum value="0x8623" name="GL_ATTRIB_ARRAY_SIZE_NV"/>
          <enum value="0x8623" name="GL_VERTEX_ATTRIB_ARRAY_SIZE" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName"/>
@@ -29,7 +29,7 @@ GL_CURRENT_VERTEX_ATTRIB.
          <enum value="0x8625" name="GL_VERTEX_ATTRIB_ARRAY_TYPE_ARB"/>
          <enum value="0x8626" name="GL_CURRENT_ATTRIB_NV"/>
 -        <enum value="0x8626" name="GL_CURRENT_VERTEX_ATTRIB" group="VertexAttribEnum,VertexAttribPropertyARB"/>
-+        <enum value="0x8626" name="GL_CURRENT_VERTEX_ATTRIB" group="VertexAttribEnum,VertexAttribPropertyARB" value_type="float" value_length="4"/>
++        <enum value="0x8626" name="GL_CURRENT_VERTEX_ATTRIB" group="VertexAttribEnum,VertexAttribPropertyARB" x_value_type="float" x_value_length="4"/>
          <enum value="0x8626" name="GL_CURRENT_VERTEX_ATTRIB_ARB"/>
          <enum value="0x8627" name="GL_PROGRAM_LENGTH_ARB"/>
          <enum value="0x8627" name="GL_PROGRAM_LENGTH_NV"/>
@@ -38,7 +38,7 @@ GL_CURRENT_VERTEX_ATTRIB.
          <enum value="0x874C" name="GL_STENCIL_OP_VALUE_AMD"/>
          <enum value="0x874D" name="GL_STENCIL_BACK_OP_VALUE_AMD"/>
 -        <enum value="0x874E" name="GL_VERTEX_ATTRIB_ARRAY_LONG" group="VertexArrayPName,VertexAttribPropertyARB"/>
-+        <enum value="0x874E" name="GL_VERTEX_ATTRIB_ARRAY_LONG" group="VertexArrayPName,VertexAttribPropertyARB" value_type="bool"/>
++        <enum value="0x874E" name="GL_VERTEX_ATTRIB_ARRAY_LONG" group="VertexArrayPName,VertexAttribPropertyARB" x_value_type="bool"/>
          <enum value="0x874F" name="GL_OCCLUSION_QUERY_EVENT_MASK_AMD"/>
      </enums>
  
@@ -47,7 +47,7 @@ GL_CURRENT_VERTEX_ATTRIB.
          <enum value="0x88FC" name="GL_MAX_DUAL_SOURCE_DRAW_BUFFERS" group="GetPName"/>
          <enum value="0x88FC" name="GL_MAX_DUAL_SOURCE_DRAW_BUFFERS_EXT"/>
 -        <enum value="0x88FD" name="GL_VERTEX_ATTRIB_ARRAY_INTEGER" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName"/>
-+        <enum value="0x88FD" name="GL_VERTEX_ATTRIB_ARRAY_INTEGER" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName" value_type="bool"/>
++        <enum value="0x88FD" name="GL_VERTEX_ATTRIB_ARRAY_INTEGER" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName" x_value_type="bool"/>
          <enum value="0x88FD" name="GL_VERTEX_ATTRIB_ARRAY_INTEGER_EXT" group="VertexAttribPropertyARB"/>
          <enum value="0x88FD" name="GL_VERTEX_ATTRIB_ARRAY_INTEGER_NV"/>
          <enum value="0x88FE" name="GL_VERTEX_ATTRIB_ARRAY_DIVISOR" group="VertexAttribEnum,VertexAttribPropertyARB,VertexArrayPName"/>
@@ -56,7 +56,7 @@ GL_CURRENT_VERTEX_ATTRIB.
              <param><ptype>GLuint</ptype> <name>index</name></param>
              <param group="VertexAttribPropertyARB"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param len="4"><ptype>GLfloat</ptype> *<name>params</name></param>
-+            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLfloat</ptype> *<name>params</name></param>
++            <param len="COMPSIZE(pname)" x_value_for="pname"><ptype>GLfloat</ptype> *<name>params</name></param>
              <glx type="vendor" opcode="1302"/>
          </command>
          <command>
@@ -65,7 +65,7 @@ GL_CURRENT_VERTEX_ATTRIB.
              <param><ptype>GLuint</ptype> <name>index</name></param>
              <param group="VertexAttribPropertyARB"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param len="4"><ptype>GLint</ptype> *<name>params</name></param>
-+            <param len="COMPSIZE(pname)" value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
++            <param len="COMPSIZE(pname)" x_value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
              <glx type="vendor" opcode="1303"/>
          </command>
          <command>

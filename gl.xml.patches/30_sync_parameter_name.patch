@@ -2,16 +2,16 @@
 +++ b/gl.xml
 @@ -6086,11 +6086,11 @@
          <enum value="0x9110" name="GL_MAX_INTEGER_SAMPLES" group="GetPName"/>
-         <enum value="0x9111" name="GL_MAX_SERVER_WAIT_TIMEOUT" group="GetPName" value_type="int64"/>
+         <enum value="0x9111" name="GL_MAX_SERVER_WAIT_TIMEOUT" group="GetPName" x_value_type="int64"/>
          <enum value="0x9111" name="GL_MAX_SERVER_WAIT_TIMEOUT_APPLE"/>
 -        <enum value="0x9112" name="GL_OBJECT_TYPE" group="SyncParameterName"/>
-+        <enum value="0x9112" name="GL_OBJECT_TYPE" group="SyncParameterName" value_group="ObjectIdentifier"/>
++        <enum value="0x9112" name="GL_OBJECT_TYPE" group="SyncParameterName" x_value_group="ObjectIdentifier"/>
          <enum value="0x9112" name="GL_OBJECT_TYPE_APPLE"/>
 -        <enum value="0x9113" name="GL_SYNC_CONDITION" group="SyncParameterName"/>
-+        <enum value="0x9113" name="GL_SYNC_CONDITION" group="SyncParameterName" value_group="SyncCondition"/>
++        <enum value="0x9113" name="GL_SYNC_CONDITION" group="SyncParameterName" x_value_group="SyncCondition"/>
          <enum value="0x9113" name="GL_SYNC_CONDITION_APPLE"/>
 -        <enum value="0x9114" name="GL_SYNC_STATUS" group="SyncParameterName"/>
-+        <enum value="0x9114" name="GL_SYNC_STATUS" group="SyncParameterName" value_group="SyncStatus"/>
++        <enum value="0x9114" name="GL_SYNC_STATUS" group="SyncParameterName" x_value_group="SyncStatus"/>
          <enum value="0x9114" name="GL_SYNC_STATUS_APPLE"/>
          <enum value="0x9115" name="GL_SYNC_FLAGS" group="SyncParameterName"/>
          <enum value="0x9115" name="GL_SYNC_FLAGS_APPLE"/>
@@ -20,7 +20,7 @@
              <param><ptype>GLsizei</ptype> <name>count</name></param>
              <param len="1"><ptype>GLsizei</ptype> *<name>length</name></param>
 -            <param len="count"><ptype>GLint</ptype> *<name>values</name></param>
-+            <param len="count" value_for="pname"><ptype>GLint</ptype> *<name>values</name></param>
++            <param len="count" x_value_for="pname"><ptype>GLint</ptype> *<name>values</name></param>
          </command>
          <command>
              <proto>void <name>glGetSyncivAPPLE</name></proto>

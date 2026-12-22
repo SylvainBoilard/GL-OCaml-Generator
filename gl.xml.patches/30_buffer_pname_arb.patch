@@ -1,10 +1,10 @@
-This patch types the BufferPNameARB enums (value_type / value_group) and
-adds value_for="pname" to the output parameters of glGetBufferParameteriv
+This patch types the BufferPNameARB enums (x_value_type / x_value_group) and
+adds x_value_for="pname" to the output parameters of glGetBufferParameteriv
 and glGetBufferParameteri64v, so that the payload type depends on the
 selector.
 
 The 64-bit buffer pnames (GL_BUFFER_SIZE, GL_BUFFER_MAP_LENGTH,
-GL_BUFFER_MAP_OFFSET) get value_type="int64": getBufferParameteriv with
+GL_BUFFER_MAP_OFFSET) get x_value_type="int64": getBufferParameteriv with
 these pnames raises Invalid_argument at runtime (an int64 payload requires
 the i64v variant), like the other monomorphic payloads.
 --- a/gl.xml
@@ -14,7 +14,7 @@ the i64v variant), like the other monomorphic payloads.
          <enum value="0x821D" name="GL_NUM_EXTENSIONS" group="GetPName"/>
          <enum value="0x821E" name="GL_CONTEXT_FLAGS" group="GetPName"/>
 -        <enum value="0x821F" name="GL_BUFFER_IMMUTABLE_STORAGE" group="BufferPNameARB"/>
-+        <enum value="0x821F" name="GL_BUFFER_IMMUTABLE_STORAGE" group="BufferPNameARB" value_type="bool"/>
++        <enum value="0x821F" name="GL_BUFFER_IMMUTABLE_STORAGE" group="BufferPNameARB" x_value_type="bool"/>
          <enum value="0x821F" name="GL_BUFFER_IMMUTABLE_STORAGE_EXT"/>
          <enum value="0x8220" name="GL_BUFFER_STORAGE_FLAGS" group="BufferPNameARB"/>
          <enum value="0x8220" name="GL_BUFFER_STORAGE_FLAGS_EXT"/>
@@ -23,11 +23,11 @@ the i64v variant), like the other monomorphic payloads.
          <enum value="0x8762" name="GL_PRESERVE_ATI" group="PreserveModeATI"/>
          <enum value="0x8763" name="GL_DISCARD_ATI" group="PreserveModeATI"/>
 -        <enum value="0x8764" name="GL_BUFFER_SIZE" group="BufferPNameARB"/>
-+        <enum value="0x8764" name="GL_BUFFER_SIZE" group="BufferPNameARB" value_type="int64"/>
++        <enum value="0x8764" name="GL_BUFFER_SIZE" group="BufferPNameARB" x_value_type="int64"/>
          <enum value="0x8764" name="GL_BUFFER_SIZE_ARB" group="BufferPNameARB"/>
          <enum value="0x8764" name="GL_OBJECT_BUFFER_SIZE_ATI" group="ArrayObjectPNameATI"/>
 -        <enum value="0x8765" name="GL_BUFFER_USAGE" group="BufferPNameARB"/>
-+        <enum value="0x8765" name="GL_BUFFER_USAGE" group="BufferPNameARB" value_group="BufferUsageARB"/>
++        <enum value="0x8765" name="GL_BUFFER_USAGE" group="BufferPNameARB" x_value_group="BufferUsageARB"/>
          <enum value="0x8765" name="GL_BUFFER_USAGE_ARB" group="BufferPNameARB"/>
          <enum value="0x8765" name="GL_OBJECT_BUFFER_USAGE_ATI" group="ArrayObjectPNameATI"/>
          <enum value="0x8766" name="GL_ARRAY_OBJECT_BUFFER_ATI"/>
@@ -36,11 +36,11 @@ the i64v variant), like the other monomorphic payloads.
          <enum value="0x88BA" name="GL_READ_WRITE" group="BufferAccessARB"/>
          <enum value="0x88BA" name="GL_READ_WRITE_ARB"/>
 -        <enum value="0x88BB" name="GL_BUFFER_ACCESS" group="BufferPNameARB"/>
-+        <enum value="0x88BB" name="GL_BUFFER_ACCESS" group="BufferPNameARB" value_group="BufferAccessARB"/>
++        <enum value="0x88BB" name="GL_BUFFER_ACCESS" group="BufferPNameARB" x_value_group="BufferAccessARB"/>
          <enum value="0x88BB" name="GL_BUFFER_ACCESS_ARB" group="BufferPNameARB"/>
          <enum value="0x88BB" name="GL_BUFFER_ACCESS_OES"/>
 -        <enum value="0x88BC" name="GL_BUFFER_MAPPED" group="BufferPNameARB"/>
-+        <enum value="0x88BC" name="GL_BUFFER_MAPPED" group="BufferPNameARB" value_type="bool"/>
++        <enum value="0x88BC" name="GL_BUFFER_MAPPED" group="BufferPNameARB" x_value_type="bool"/>
          <enum value="0x88BC" name="GL_BUFFER_MAPPED_ARB" group="BufferPNameARB"/>
          <enum value="0x88BC" name="GL_BUFFER_MAPPED_OES"/>
          <enum value="0x88BD" name="GL_BUFFER_MAP_POINTER" group="BufferPointerNameARB"/>
@@ -50,8 +50,8 @@ the i64v variant), like the other monomorphic payloads.
          <enum value="0x911F" name="GL_BUFFER_ACCESS_FLAGS" group="BufferPNameARB"/>
 -        <enum value="0x9120" name="GL_BUFFER_MAP_LENGTH" group="BufferPNameARB"/>
 -        <enum value="0x9121" name="GL_BUFFER_MAP_OFFSET" group="BufferPNameARB"/>
-+        <enum value="0x9120" name="GL_BUFFER_MAP_LENGTH" group="BufferPNameARB" value_type="int64"/>
-+        <enum value="0x9121" name="GL_BUFFER_MAP_OFFSET" group="BufferPNameARB" value_type="int64"/>
++        <enum value="0x9120" name="GL_BUFFER_MAP_LENGTH" group="BufferPNameARB" x_value_type="int64"/>
++        <enum value="0x9121" name="GL_BUFFER_MAP_OFFSET" group="BufferPNameARB" x_value_type="int64"/>
          <enum value="0x9122" name="GL_MAX_VERTEX_OUTPUT_COMPONENTS" group="GetPName"/>
          <enum value="0x9123" name="GL_MAX_GEOMETRY_INPUT_COMPONENTS" group="GetPName"/>
          <enum value="0x9123" name="GL_MAX_GEOMETRY_INPUT_COMPONENTS_EXT"/>
@@ -60,14 +60,14 @@ the i64v variant), like the other monomorphic payloads.
              <param group="BufferTargetARB"><ptype>GLenum</ptype> <name>target</name></param>
              <param group="BufferPNameARB"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param len="1"><ptype>GLint64</ptype> *<name>params</name></param>
-+            <param len="1" value_for="pname"><ptype>GLint64</ptype> *<name>params</name></param>
++            <param len="1" x_value_for="pname"><ptype>GLint64</ptype> *<name>params</name></param>
          </command>
          <command>
              <proto>void <name>glGetBufferParameteriv</name></proto>
              <param group="BufferTargetARB"><ptype>GLenum</ptype> <name>target</name></param>
              <param group="BufferPNameARB"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param len="1"><ptype>GLint</ptype> *<name>params</name></param>
-+            <param len="1" value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
++            <param len="1" x_value_for="pname"><ptype>GLint</ptype> *<name>params</name></param>
          </command>
          <command>
              <proto>void <name>glGetBufferParameterivARB</name></proto>

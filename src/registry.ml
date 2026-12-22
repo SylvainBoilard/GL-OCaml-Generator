@@ -169,9 +169,9 @@ let load filename =
       let ename = attrs_assoc "name" attrs in
       let value = attrs_assoc "value" attrs in
       let groups = Option.fold ~none:[] ~some:(String.split_on_char ',') (attrs_assoc_opt "group" attrs) in
-      let value_group = attrs_assoc_opt "value_group" attrs in
-      let value_type = attrs_assoc_opt "value_type" attrs in
-      let value_length = attrs_assoc_opt "value_length" attrs in
+      let value_group = attrs_assoc_opt "x_value_group" attrs in
+      let value_type = attrs_assoc_opt "x_value_type" attrs in
+      let value_length = attrs_assoc_opt "x_value_length" attrs in
       { ename; value; groups; value_group; value_type; value_length; line }
     with
     | Not_found ->
@@ -192,7 +192,7 @@ let load filename =
     in
     let gl_kind = attrs_assoc_opt "kind" attrs in
     let length = attrs_assoc_opt "len" attrs in
-    let value_for = attrs_assoc_opt "value_for" attrs in
+    let value_for = attrs_assoc_opt "x_value_for" attrs in
     let rec aux depth gl_type pname data_is_name = match Xmlm.input xml_input with
       | `El_start ((_, "name"), _) -> aux (depth + 1) gl_type pname true
       | `El_start ((_, "ptype"), _) -> aux (depth + 1) gl_type pname false

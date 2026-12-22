@@ -1,21 +1,21 @@
-This patch types the TextureParameterName enums (value_type / value_group /
-value_length) and adds value_for="pname" to the input parameters of
+This patch types the TextureParameterName enums (x_value_type / x_value_group /
+x_value_length) and adds x_value_for="pname" to the input parameters of
 glTexParameterf / glTexParameteri and to the vectorial setter variants
 glTexParameterfv / glTexParameteriv / glTexParameterIiv /
 glTexParameterIuiv.
 
 For the vectorial variants, the params array length and element type depend
 on the runtime value of pname; the generated stubs copy the OCaml array to
-a C array whose length is looked up from the selector (value_length) and
+a C array whose length is looked up from the selector (x_value_length) and
 checked against the OCaml array length.
 --- a/gl.xml
 +++ b/gl.xml
 @@ -941,7 +941,7 @@
          <enum value="0x1001" name="GL_TEXTURE_HEIGHT" group="TextureParameterName,GetTextureParameter"/>
-         <enum value="0x1003" name="GL_TEXTURE_INTERNAL_FORMAT" group="TextureParameterName,GetTextureParameter" value_group="InternalFormat"/>
+         <enum value="0x1003" name="GL_TEXTURE_INTERNAL_FORMAT" group="TextureParameterName,GetTextureParameter" x_value_group="InternalFormat"/>
          <enum value="0x1003" name="GL_TEXTURE_COMPONENTS" group="TextureParameterName,GetTextureParameter"/>
 -        <enum value="0x1004" name="GL_TEXTURE_BORDER_COLOR" group="SamplerParameterF,GetTextureParameter,TextureParameterName"/>
-+        <enum value="0x1004" name="GL_TEXTURE_BORDER_COLOR" group="SamplerParameterF,GetTextureParameter,TextureParameterName" value_type="float" value_length="4"/>
++        <enum value="0x1004" name="GL_TEXTURE_BORDER_COLOR" group="SamplerParameterF,GetTextureParameter,TextureParameterName" x_value_type="float" x_value_length="4"/>
          <enum value="0x1004" name="GL_TEXTURE_BORDER_COLOR_EXT"/>
          <enum value="0x1004" name="GL_TEXTURE_BORDER_COLOR_NV" group="TextureParameterName,GetTextureParameter"/>
          <enum value="0x1004" name="GL_TEXTURE_BORDER_COLOR_OES"/>
@@ -27,10 +27,10 @@ checked against the OCaml array length.
 -        <enum value="0x2801" name="GL_TEXTURE_MIN_FILTER" group="SamplerParameterI,GetTextureParameter,TextureParameterName"/>
 -        <enum value="0x2802" name="GL_TEXTURE_WRAP_S" group="SamplerParameterI,GetTextureParameter,TextureParameterName"/>
 -        <enum value="0x2803" name="GL_TEXTURE_WRAP_T" group="SamplerParameterI,GetTextureParameter,TextureParameterName"/>
-+        <enum value="0x2800" name="GL_TEXTURE_MAG_FILTER" group="SamplerParameterI,GetTextureParameter,TextureParameterName" value_group="TextureMagFilter"/>
-+        <enum value="0x2801" name="GL_TEXTURE_MIN_FILTER" group="SamplerParameterI,GetTextureParameter,TextureParameterName" value_group="TextureMinFilter"/>
-+        <enum value="0x2802" name="GL_TEXTURE_WRAP_S" group="SamplerParameterI,GetTextureParameter,TextureParameterName" value_group="TextureWrapMode"/>
-+        <enum value="0x2803" name="GL_TEXTURE_WRAP_T" group="SamplerParameterI,GetTextureParameter,TextureParameterName" value_group="TextureWrapMode"/>
++        <enum value="0x2800" name="GL_TEXTURE_MAG_FILTER" group="SamplerParameterI,GetTextureParameter,TextureParameterName" x_value_group="TextureMagFilter"/>
++        <enum value="0x2801" name="GL_TEXTURE_MIN_FILTER" group="SamplerParameterI,GetTextureParameter,TextureParameterName" x_value_group="TextureMinFilter"/>
++        <enum value="0x2802" name="GL_TEXTURE_WRAP_S" group="SamplerParameterI,GetTextureParameter,TextureParameterName" x_value_group="TextureWrapMode"/>
++        <enum value="0x2803" name="GL_TEXTURE_WRAP_T" group="SamplerParameterI,GetTextureParameter,TextureParameterName" x_value_group="TextureWrapMode"/>
              <unused start="0x2804" end="0x28FF" comment="Unused for TextureParameterName"/>
          <enum value="0x2900" name="GL_CLAMP" group="TextureWrapMode"/>
          <enum value="0x2901" name="GL_REPEAT" group="TextureWrapMode"/>
@@ -39,10 +39,10 @@ checked against the OCaml array length.
          <enum value="0x8138" name="GL_MAX_4D_TEXTURE_SIZE_SGIS" group="GetPName"/>
          <enum value="0x8139" name="GL_PIXEL_TEX_GEN_SGIX" group="GetPName,EnableCap"/>
 -        <enum value="0x813A" name="GL_TEXTURE_MIN_LOD" group="SamplerParameterF,TextureParameterName"/>
-+        <enum value="0x813A" name="GL_TEXTURE_MIN_LOD" group="SamplerParameterF,TextureParameterName" value_type="float"/>
++        <enum value="0x813A" name="GL_TEXTURE_MIN_LOD" group="SamplerParameterF,TextureParameterName" x_value_type="float"/>
          <enum value="0x813A" name="GL_TEXTURE_MIN_LOD_SGIS" group="TextureParameterName,GetTextureParameter"/>
 -        <enum value="0x813B" name="GL_TEXTURE_MAX_LOD" group="SamplerParameterF,TextureParameterName"/>
-+        <enum value="0x813B" name="GL_TEXTURE_MAX_LOD" group="SamplerParameterF,TextureParameterName" value_type="float"/>
++        <enum value="0x813B" name="GL_TEXTURE_MAX_LOD" group="SamplerParameterF,TextureParameterName" x_value_type="float"/>
          <enum value="0x813B" name="GL_TEXTURE_MAX_LOD_SGIS" group="TextureParameterName,GetTextureParameter"/>
          <enum value="0x813C" name="GL_TEXTURE_BASE_LEVEL" group="TextureParameterName"/>
          <enum value="0x813C" name="GL_TEXTURE_BASE_LEVEL_SGIS" group="TextureParameterName,GetTextureParameter"/>
@@ -51,7 +51,7 @@ checked against the OCaml array length.
              <param group="TextureTarget"><ptype>GLenum</ptype> <name>target</name></param>
              <param group="TextureParameterName"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param len="COMPSIZE(pname)">const <ptype>GLint</ptype> *<name>params</name></param>
-+            <param len="COMPSIZE(pname)" value_for="pname">const <ptype>GLint</ptype> *<name>params</name></param>
++            <param len="COMPSIZE(pname)" x_value_for="pname">const <ptype>GLint</ptype> *<name>params</name></param>
              <glx type="render" opcode="346"/>
          </command>
          <command>
@@ -60,7 +60,7 @@ checked against the OCaml array length.
              <param group="TextureTarget"><ptype>GLenum</ptype> <name>target</name></param>
              <param group="TextureParameterName"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param len="COMPSIZE(pname)">const <ptype>GLuint</ptype> *<name>params</name></param>
-+            <param len="COMPSIZE(pname)" value_for="pname">const <ptype>GLuint</ptype> *<name>params</name></param>
++            <param len="COMPSIZE(pname)" x_value_for="pname">const <ptype>GLuint</ptype> *<name>params</name></param>
              <glx type="render" opcode="347"/>
          </command>
          <command>
@@ -69,7 +69,7 @@ checked against the OCaml array length.
              <param group="TextureTarget"><ptype>GLenum</ptype> <name>target</name></param>
              <param group="TextureParameterName"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param kind="CheckedFloat32"><ptype>GLfloat</ptype> <name>param</name></param>
-+            <param kind="CheckedFloat32" value_for="pname"><ptype>GLfloat</ptype> <name>param</name></param>
++            <param kind="CheckedFloat32" x_value_for="pname"><ptype>GLfloat</ptype> <name>param</name></param>
              <glx type="render" opcode="105"/>
          </command>
          <command>
@@ -77,7 +77,7 @@ checked against the OCaml array length.
              <param group="TextureTarget"><ptype>GLenum</ptype> <name>target</name></param>
              <param group="TextureParameterName"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param kind="CheckedFloat32" len="COMPSIZE(pname)">const <ptype>GLfloat</ptype> *<name>params</name></param>
-+            <param kind="CheckedFloat32" len="COMPSIZE(pname)" value_for="pname">const <ptype>GLfloat</ptype> *<name>params</name></param>
++            <param kind="CheckedFloat32" len="COMPSIZE(pname)" x_value_for="pname">const <ptype>GLfloat</ptype> *<name>params</name></param>
              <glx type="render" opcode="106"/>
          </command>
          <command>
@@ -85,7 +85,7 @@ checked against the OCaml array length.
              <param group="TextureTarget"><ptype>GLenum</ptype> <name>target</name></param>
              <param group="TextureParameterName"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param kind="CheckedInt32"><ptype>GLint</ptype> <name>param</name></param>
-+            <param kind="CheckedInt32" value_for="pname"><ptype>GLint</ptype> <name>param</name></param>
++            <param kind="CheckedInt32" x_value_for="pname"><ptype>GLint</ptype> <name>param</name></param>
              <glx type="render" opcode="107"/>
          </command>
          <command>
@@ -93,7 +93,7 @@ checked against the OCaml array length.
              <param group="TextureTarget"><ptype>GLenum</ptype> <name>target</name></param>
              <param group="TextureParameterName"><ptype>GLenum</ptype> <name>pname</name></param>
 -            <param kind="CheckedInt32" len="COMPSIZE(pname)">const <ptype>GLint</ptype> *<name>params</name></param>
-+            <param kind="CheckedInt32" len="COMPSIZE(pname)" value_for="pname">const <ptype>GLint</ptype> *<name>params</name></param>
++            <param kind="CheckedInt32" len="COMPSIZE(pname)" x_value_for="pname">const <ptype>GLint</ptype> *<name>params</name></param>
              <glx type="render" opcode="108"/>
          </command>
          <command>
