@@ -307,7 +307,8 @@ enum gl_value_type
     Int,
     Bool,
     Float,
-    Int64
+    Int64,
+    Unit
 };
 
 " (string_of_api api) version (get_gl_include_file_name api version)
@@ -409,25 +410,31 @@ let emit_caml_types caml_out buffer types enums_sorted_by_value selector_groups 
   bprintf buffer "\n";
   Buffer.output_buffer caml_out buffer
 
-let emit_c_glenums_translation_table c_out buffer enums_sorted_by_value =
+let emit_c_glenums_translation_table c_out buffer enums_sorted_by_value selector_groups =
   Buffer.clear buffer;
   bprintf buffer "const GLenum gl_enums[] = {\n";
   List.iter (fun enum -> bprintf buffer "    %s, // %s\n" enum.ename enum.value) enums_sorted_by_value;
   bprintf buffer "};\n\n";
   (* Type of the payload selected by each enum when it is used as a
      "value_for" selector.  This table is parallel to gl_enums, so the type
-     of a selector s is gl_enums_value_type[Int_val(s)].  Enums without an
-     explicit attribute default to Int, like their OCaml constructor in
-     emit_caml_types. *)
+     of a selector s is gl_enums_value_type[Int_val(s)].  The cases mirror
+     the OCaml constructors emitted by emit_caml_types: enums of a selector
+     group without an explicit attribute default to Int, enums without any
+     payload (including the phantom unit payload of propagated groups) get
+     Unit, which raises an internal error at runtime if one is ever used as
+     a selector (this cannot happen through the type system: it would be a
+     bug). *)
   bprintf buffer "const enum gl_value_type gl_enums_value_type[] = {\n";
   List.iter (fun enum ->
+      let is_selector = List.exists (fun g -> List.mem g selector_groups) enum.groups in
       let value_type = match enum.value_group, enum.value_type with
         | Some _, _ -> "Enum"
         | None, Some "int" -> "Int"
         | None, Some "bool" -> "Bool"
         | None, Some "float" -> "Float"
         | None, Some "int64" -> "Int64"
-        | None, None -> "Int"
+        | None, None when is_selector -> "Int"
+        | None, None -> "Unit"
         | None, Some value_type ->
            warn_at "gl.xml" enum.line "unexpected value_type \"%s\" for enum \"%s\"; subtituting \"int\"." value_type enum.ename;
            "Int"
@@ -486,6 +493,8 @@ static inline value Val_by_type(enum gl_value_type t, GLint p)
         caml_invalid_argument(\"GL: a float payload requires a float (fv) variant\");
     case Int64:
         caml_invalid_argument(\"GL: an int64 payload requires an int64 (i64v) variant\");
+    case Unit:
+        caml_failwith(\"GL: internal error: an enum without payload was used as a value_for selector\");
     default:
         return Val_int(p);
     }
@@ -507,6 +516,8 @@ static inline intnat C_value_by_type(enum gl_value_type t, value v)
         caml_invalid_argument(\"GL: a float payload requires a float (fv) variant\");
     case Int64:
         caml_invalid_argument(\"GL: an int64 payload requires an int64 (i64v) variant\");
+    case Unit:
+        caml_failwith(\"GL: internal error: an enum without payload was used as a value_for selector\");
     default:
         return Int_val(v);
     }
@@ -1026,7 +1037,7 @@ let () =
       (List.length propagated_groups)
       (String.concat ", " (List.sort String.compare propagated_groups));
   emit_caml_types caml_out buffer types enums_sorted_by_value selector_groups payload_groups;
-  emit_c_glenums_translation_table c_out buffer enums_sorted_by_value;
+  emit_c_glenums_translation_table c_out buffer enums_sorted_by_value selector_groups;
   Buffer.reset buffer;
   emit_c_static_functions c_out;
   emit_functions caml_out c_out buffer commands_by_name payload_groups;
