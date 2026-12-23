@@ -26,5 +26,6 @@
  (foreign_stubs
   (language       c)
   (names          GL_stubs)
-  (flags          -Wall -Wextra -Wno-pointer-sign))
+  (flags          -Wall -Wextra -Wno-pointer-sign)
+  (extra_deps     GL_stubs.h))
  (c_library_flags (-lGL)))
