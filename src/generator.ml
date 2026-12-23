@@ -862,7 +862,11 @@ let emit_c_function
   with Failure error ->
     Buffer.clear buffer;
     List.iter (fun param -> bprintf buffer "    (void)%s;\n" (replace_if_reserved_c_word param.pname)) exp_in_params;
-    bprintf buffer "    caml_failwith(\"GL.%s: %s\");\n" (remove_gl_prefix command.proto.pname) error
+    (* Put the detailed error in a comment rather than in the failwith
+       string: error messages may contain characters that would break a C
+       string literal (e.g. double quotes). *)
+    bprintf buffer "    /* %s */\n" error;
+    bprintf buffer "    caml_failwith(\"GL.%s: error during command generation\");\n" (remove_gl_prefix command.proto.pname)
   end;
   bprintf buffer "}\n\n";
   if needs_byte_version then (
