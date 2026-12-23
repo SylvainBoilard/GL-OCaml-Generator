@@ -48,7 +48,43 @@ let output_file out_channel filename =
   output_string out_channel (really_input_string in_channel (in_channel_length in_channel));
   close_in_noerr in_channel
 
-let warn_at filename line fmt =
-  Printf.ksprintf (fun s -> Printf.eprintf "%s:%5d:  %s\n%!" filename line s) fmt
+let output_width =
+  match Option.bind (Sys.getenv_opt "COLUMNS") int_of_string_opt with
+  | Some n when n >= 40 -> n
+  | None when Unix.isatty Unix.stderr -> 132
+  | _ -> max_int
 
-let warn filename (line, _col) fmt = warn_at filename line fmt
+let warn_at ?fail filename line fmt =
+  Printf.ksprintf (fun s ->
+      let prefix =
+        if line <> 0
+        then Printf.sprintf "%s:%5d:  " filename line
+        else Printf.sprintf "%s:%5s:  " filename ""
+      in
+      let prefix_len = String.length prefix in
+      if prefix_len + String.length s <= output_width then
+        Printf.eprintf "%s%s\n%!" prefix s
+      else (
+        let open Buffer in
+        let buffer = create output_width in
+        let indent = String.make prefix_len ' ' in
+        let words = String.split_on_char ' ' s in
+        add_string buffer prefix;
+        add_string buffer (List.hd words);
+        List.iter (fun word ->
+            let buffer_length = length buffer in
+            if buffer_length + 1 + String.length word <= output_width then (
+              add_char buffer ' '
+            ) else (
+              Printf.eprintf "%s\n" (contents buffer);
+              clear buffer;
+              add_string buffer indent
+            );
+            add_string buffer word
+          ) (List.tl words);
+        Printf.eprintf "%s\n%!" (contents buffer)
+      );
+      if fail <> None then failwith s
+    ) fmt
+
+let warn ?fail filename (line, _col) fmt = warn_at ?fail filename line fmt

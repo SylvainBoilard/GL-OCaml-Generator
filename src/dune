@@ -1,4 +1,4 @@
 (executable
  (name            generator)
  (public_name     gl-ocaml-generator)
- (libraries       xmlm))
+ (libraries       xmlm unix))
