@@ -208,4 +208,61 @@ static GLsizei get_uniform_count(GLuint program, GLint location, const char *err
     return uniform_type_components(type);
 }
 
+/* --- Helpers for the glReadPixels/glReadnPixels replacement stubs (overrides/) --- */
+
+/* Number of components per pixel for a readPixels format.  Depth-stencil
+   is packed (one element per pixel) and handled by the type. */
+static inline int readpixels_format_components(GLenum format)
+{
+    switch (format)
+    {
+    case GL_RED: case GL_RED_INTEGER:
+    case GL_DEPTH_COMPONENT: case GL_STENCIL_INDEX:
+    case GL_ALPHA: case GL_BLUE: case GL_GREEN: case GL_LUMINANCE:
+        return 1;
+    case GL_RG: case GL_RG_INTEGER: case GL_LUMINANCE_ALPHA:
+        return 2;
+    case GL_RGB: case GL_RGB_INTEGER:
+        return 3;
+    case GL_RGBA: case GL_RGBA_INTEGER:
+        return 4;
+    case GL_DEPTH_STENCIL:
+        return 1;
+    default:
+        caml_invalid_argument("GL: unsupported readPixels format");
+    }
+}
+
+/* Bigarray kind, byte size of one element, and packed flag (one element
+   per pixel whatever the format) for a readPixels type.  Half floats are
+   returned as raw 16-bit words (bigarray has no half-float kind), and
+   FLOAT_32_UNSIGNED_INT_24_8_REV as a raw 64-bit word. */
+static inline void readpixels_type_info(GLenum type, int *kind, int *size, int *packed)
+{
+    *packed = 0;
+    switch (type)
+    {
+    case GL_UNSIGNED_BYTE: *kind = CAML_BA_UINT8; *size = 1; break;
+    case GL_BYTE: *kind = CAML_BA_SINT8; *size = 1; break;
+    case GL_UNSIGNED_SHORT: *kind = CAML_BA_UINT16; *size = 2; break;
+    case GL_SHORT: *kind = CAML_BA_SINT16; *size = 2; break;
+    case GL_UNSIGNED_INT: case GL_INT: *kind = CAML_BA_INT32; *size = 4; break;
+    case GL_FLOAT: *kind = CAML_BA_FLOAT32; *size = 4; break;
+    case GL_HALF_FLOAT: *kind = CAML_BA_UINT16; *size = 2; break;
+    case GL_UNSIGNED_SHORT_5_6_5:
+    case GL_UNSIGNED_SHORT_4_4_4_4:
+    case GL_UNSIGNED_SHORT_5_5_5_1:
+        *kind = CAML_BA_UINT16; *size = 2; *packed = 1; break;
+    case GL_UNSIGNED_INT_2_10_10_10_REV:
+    case GL_UNSIGNED_INT_10F_11F_11F_REV:
+    case GL_UNSIGNED_INT_5_9_9_9_REV:
+    case GL_UNSIGNED_INT_24_8:
+        *kind = CAML_BA_INT32; *size = 4; *packed = 1; break;
+    case GL_FLOAT_32_UNSIGNED_INT_24_8_REV:
+        *kind = CAML_BA_INT64; *size = 8; *packed = 1; break;
+    default:
+        caml_invalid_argument("GL: unsupported readPixels type");
+    }
+}
+
 #endif
