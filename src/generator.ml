@@ -91,6 +91,9 @@ let propagated_param_type payload_groups fresh_type_var caml_type =
       | _ -> None)
   | _ -> None
 
+(* Returns the C expression giving the length of an array parameter, together
+   with its C type, so that loop counters can use the same type as the
+   (implicit) input storing the size. *)
 let get_length param exp_in_params imp_in_params = match param.length with
   | None -> failwith "get_length: parameter has no length"
   | Some length ->
@@ -106,16 +109,16 @@ let get_length param exp_in_params imp_in_params = match param.length with
           | Some p -> p
           | None -> failwith (sprintf "get_length: \"value_for\" selector \"%s\" not found" ref_pname)
         in
-        sprintf "value_length_of_selector(%s)" (replace_if_reserved_c_word ref_param.pname)
+        (sprintf "value_length_of_selector(%s)" (replace_if_reserved_c_word ref_param.pname), "GLsizei")
      | _ ->
         match List.find_opt (fun other_param -> other_param.pname = length) exp_in_params with
         | Some other_param ->
            let other_pname = replace_if_reserved_c_word other_param.pname in
-           c_value_of_caml_value other_pname other_param.caml_type
+           (c_value_of_caml_value other_pname other_param.caml_type, "int")
         | None ->
-           if List.exists (fun other_param -> other_param.pname = length) imp_in_params
-           then replace_if_reserved_c_word length
-           else length
+           (match List.find_opt (fun other_param -> other_param.pname = length) imp_in_params with
+            | Some other_param -> (replace_if_reserved_c_word length, other_param.gl_type)
+            | None -> (length, "int"))
      end
 
 let c_array_of_caml_array command param exp_in_params imp_in_params buffer =
@@ -128,7 +131,7 @@ let c_array_of_caml_array command param exp_in_params imp_in_params buffer =
     else failwith "c_array_of_caml_array: could not deduce element type"
   in
   let pname = replace_if_reserved_c_word param.pname in
-  let length = get_length param exp_in_params imp_in_params in
+  let length, length_type = get_length param exp_in_params imp_in_params in
   (* Array inputs with a "value_for" attribute: the OCaml array length must
      match the length looked up from the selector (value_length), and
      polymorphic (int) elements are converted according to the runtime value
@@ -140,7 +143,7 @@ let c_array_of_caml_array command param exp_in_params imp_in_params buffer =
        (length_var, "size_t",
         sprintf "    const size_t %s = %s;\n    if (Wosize_val(%s) != %s)\n        caml_invalid_argument(\"GL: %s: array length does not match the value_for selector\");\n"
           length_var length pname length_var command.proto.pname)
-    | None -> (length, "int", "")
+    | None -> (length, length_type, "")
   in
   let element = match param.caml_type with
     | Array Float -> sprintf "Double_array_field(%s, i)" pname
@@ -163,7 +166,7 @@ let caml_array_of_c_array param exp_in_params imp_in_params command buffer =
     | _ -> failwith "caml_array_of_c_array: not an array"
   in
   bprintf buffer "    CAMLlocal1(caml_%s_array);\n" pname;
-  let length = get_length param exp_in_params imp_in_params in
+  let length, index_type = get_length param exp_in_params imp_in_params in
   if inner_caml_type = Float
   then bprintf buffer "    caml_%s_array = caml_alloc_float_array(%s);\n" pname length
   else bprintf buffer "    caml_%s_array = caml_alloc(%s, 0);\n" pname length;
@@ -181,7 +184,7 @@ let caml_array_of_c_array param exp_in_params imp_in_params command buffer =
        pname (replace_if_reserved_c_word ref_param.pname)
   | _ -> ()
   end;
-  bprintf buffer "    for (int i = 0; i < %s; ++i)\n" length;
+  bprintf buffer "    for (%s i = 0; i < %s; ++i)\n" index_type length;
   begin match inner_caml_type, param.value_for with
   | Float, _ ->
      bprintf buffer "        Store_double_array_field(caml_%s_array, i, %s_array[i]);\n" pname pname
@@ -206,10 +209,10 @@ let prepare_c_output param exp_in_params imp_in_params buffer =
   in
   match param.caml_type with
   | Array _ ->
-     let length = get_length param exp_in_params imp_in_params in
+     let length, _ = get_length param exp_in_params imp_in_params in
      bprintf buffer "    %s %s_array[%s];\n" gl_type pname length
   | String ->
-     let length = get_length param exp_in_params imp_in_params in
+     let length, _ = get_length param exp_in_params imp_in_params in
      bprintf buffer "    CAMLlocal1(%s_string);\n" pname;
      bprintf buffer "    %s_string = caml_alloc_string(%s);\n" pname length
   | _ -> bprintf buffer "    %s %s;\n" gl_type pname
