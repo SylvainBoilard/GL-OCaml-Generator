@@ -149,248 +149,260 @@ let propagate_groups_by_value enums =
   in
   aux [] [] "" [] enums
 
+(* Shared parsing context, threaded through the parsing functions. *)
+type parse_ctx = {
+  xml_input: Xmlm.input;
+  enums_by_name: (string, enum) Hashtbl.t;
+  commands_by_name: (string, command) Hashtbl.t;
+  features: feature_list list ref;
+}
+
+let warn xml_input fmt = Utils.warn "gl.xml" (Xmlm.pos xml_input) fmt
+let warn_at line fmt = Utils.warn_at "gl.xml" line fmt
+
+let rec drop ctx = match Xmlm.input ctx.xml_input with
+  | `El_start _ -> drop ctx; drop ctx
+  | `El_end -> ()
+  | `Data _ | `Dtd _ -> drop ctx
+
+let read_enum ctx attrs =
+  let line = fst (Xmlm.pos ctx.xml_input) in
+  drop ctx;
+  try
+    let ename = attrs_assoc "name" attrs in
+    let value = attrs_assoc "value" attrs in
+    let groups = Option.fold ~none:[] ~some:(String.split_on_char ',') (attrs_assoc_opt "group" attrs) in
+    let value_group = attrs_assoc_opt "x_value_group" attrs in
+    let value_type = attrs_assoc_opt "x_value_type" attrs in
+    let value_length = attrs_assoc_opt "x_value_length" attrs in
+    { ename; value; groups; value_group; value_type; value_length; line }
+  with
+  | Not_found ->
+     warn_at line "Found enum with missing name or value (%s)"
+       (String.concat ", " (List.map (fun ((_, name), value) -> Printf.sprintf "%s = \"%s\"" name value) attrs));
+     raise Not_found
+
+let read_param ctx attrs =
+  let line = fst (Xmlm.pos ctx.xml_input) in
+  let gl_group, gl_class = match attrs_assoc_opt "group" attrs, attrs_assoc_opt "class" attrs with
+    (* Although the parameters expecting values from the {Shader,Program}BinaryFormat
+       groups are of type GLenum, no enums are actually defined to be in these groups.
+       Turning those two groups into classes has the effect of making related values be
+       of an abstract type in the context of this binding and allows actually using them. *)
+    | Some "ShaderBinaryFormat", None -> None, Some "shader_binary_format"
+    | Some "ProgramBinaryFormat", None -> None, Some "program_binary_format"
+    | g, c -> g, Option.map (String.map (function ' ' -> '_' | c -> c)) c
+  in
+  let gl_kind = attrs_assoc_opt "kind" attrs in
+  let length = attrs_assoc_opt "len" attrs in
+  let value_for = attrs_assoc_opt "x_value_for" attrs in
+  let rec aux depth gl_type pname data_is_name = match Xmlm.input ctx.xml_input with
+    | `El_start ((_, "name"), _) -> aux (depth + 1) gl_type pname true
+    | `El_start ((_, "ptype"), _) -> aux (depth + 1) gl_type pname false
+    | `El_start ((_, name), _) ->
+       warn ctx.xml_input "Don’t know what to do with element %s at param scope." name;
+       drop ctx; aux depth gl_type pname data_is_name
+    | `El_end when depth > 1 -> aux (depth - 1) gl_type pname false
+    | `El_end ->
+       if gl_class <> None && not (Array.exists (String.contains_string gl_type) [|"GLuint"; "GLsync"; "GLenum"; "const void *"|]) then
+         warn ctx.xml_input "Found parameter \"%s\" with non-empty class \"%s\" and unexpected type \"%s\"."
+           pname (Option.get gl_class) gl_type;
+       if Array.fold_left (fun c o -> if o = None then c else c + 1) 0 [|gl_group; gl_class; gl_kind|] > 1 then
+         [ "group", gl_group; "class", gl_class; "kind", gl_kind ]
+         |> List.filter_map (fun (n, o) -> Option.map (fun o -> Printf.sprintf "%s: \"%s\"" n o) o)
+         |> String.concat ", "
+         |> warn ctx.xml_input "Found parameter \"%s\" with more than one attribute among group, class or kind (%s)." pname;
+       let caml_type = caml_type_of_param gl_type gl_group gl_class length value_for in
+       { pname; gl_type; caml_type; length; value_for; line }
+    | `Data str when data_is_name && pname = "" -> aux depth gl_type str true
+    | `Data str when data_is_name ->
+       warn ctx.xml_input "Found parameter with several names (current: \"%s\", new: \"%s\"); keeping current name." pname str;
+       aux depth gl_type pname data_is_name
+    | `Data str when gl_type = "" -> aux depth str pname false
+    | `Data str -> aux depth (Printf.sprintf "%s %s" gl_type str) pname false
+    | `Dtd _ -> aux depth gl_type pname data_is_name
+  in
+  aux 1 "" "" false
+
+let enums_scope ctx propagate_groups =
+  let rec aux acc = match Xmlm.input ctx.xml_input with
+    | `El_start ((_, "unused"), _) -> drop ctx; aux acc
+    | `El_start ((_, "enum"), attrs) -> begin
+        try aux (read_enum ctx attrs :: acc)
+        with Not_found -> aux acc
+      end
+    | `El_start ((_, name), _) ->
+       warn ctx.xml_input "Don’t know what to do with element %s at enums scope." name;
+       drop ctx; aux acc
+    | `El_end ->
+       List.iter (fun enum ->
+           match Hashtbl.find_opt ctx.enums_by_name enum.ename with
+           | None -> Hashtbl.add ctx.enums_by_name enum.ename enum
+           | Some current ->
+              warn_at enum.line "Found duplicated enum \"%s\" (current value: \"%s\", new value: \"%s\"); keeping current value."
+                enum.ename current.value enum.value
+         ) (if propagate_groups then propagate_groups_by_value acc else acc)
+    | `Data _ ->
+       warn ctx.xml_input "Don’t know what to do with data at enums scope.";
+       aux acc
+    | `Dtd _ -> aux acc
+  in
+  aux []
+
+let command_scope ctx =
+  let rec aux proto params alias = match Xmlm.input ctx.xml_input with
+    | `El_start ((_, "glx"), _)
+    | `El_start ((_, "vecequiv"), _) -> drop ctx; aux proto params alias
+    | `El_start ((_, "alias"), attrs) when alias <> "" ->
+       warn ctx.xml_input "Command %s aliases several commands (current alias: %s, new alias: %s); keeping current alias."
+         proto.pname alias (attrs_assoc "name" attrs);
+       drop ctx; aux proto params alias
+    | `El_start ((_, "alias"), attrs) ->
+       let alias = attrs_assoc "name" attrs in
+       drop ctx; aux proto params alias
+    | `El_start ((_, "param"), attrs) ->
+       let param = read_param ctx attrs in
+       aux proto (param :: params) alias
+    | `El_start ((_, "proto"), _) when proto != null_param ->
+       warn ctx.xml_input "Command %s declares several prototypes; keeping current prototype." proto.pname;
+       drop ctx; aux proto params alias
+    | `El_start ((_, "proto"), attrs) ->
+       let proto = read_param ctx attrs in
+       aux proto params alias
+    | `El_start ((_, name), _) ->
+       warn ctx.xml_input "Don’t know what to do with element %s at command scope." name;
+       drop ctx; aux proto params alias
+    | `El_end when proto == null_param ->
+       warn ctx.xml_input "Found command without prototype."
+    | `El_end when Hashtbl.mem ctx.commands_by_name proto.pname ->
+       warn_at proto.line "Found duplicated command %s; keeping current command." proto.pname
+    | `El_end -> Hashtbl.add ctx.commands_by_name proto.pname { proto; params = List.rev params; alias; line = proto.line }
+    | `Data _ ->
+       warn ctx.xml_input "Don’t know what to do with data at command scope.";
+       aux proto params alias
+    | `Dtd _ -> aux proto params alias
+  in
+  aux null_param [] ""
+
+let rec commands_scope ctx = match Xmlm.input ctx.xml_input with
+  | `El_start ((_, "command"), _) -> command_scope ctx; commands_scope ctx
+  | `El_start ((_, name), _) ->
+     warn ctx.xml_input "Don’t know what to do with element %s at commands scope." name;
+     drop ctx; commands_scope ctx
+  | `El_end -> ()
+  | `Data _ ->
+     warn ctx.xml_input "Don’t know what to do with data at commands scope.";
+     commands_scope ctx
+  | `Dtd _ -> commands_scope ctx
+
+let feature_scope ctx attrs =
+  let api = api_of_string (attrs_assoc "api" attrs) in
+  let version = attrs_assoc "number" attrs in
+  let rec aux1 depth enums commands = match Xmlm.input ctx.xml_input with
+    | `El_start ((_, "type"), _) -> drop ctx; aux1 depth enums commands
+    | `El_start ((_, "enum"), attrs) ->
+       let line = fst (Xmlm.pos ctx.xml_input) in
+       aux1 (depth + 1) ((attrs_assoc "name" attrs, line) :: enums) commands
+    | `El_start ((_, "command"), attrs) ->
+       let line = fst (Xmlm.pos ctx.xml_input) in
+       aux1 (depth + 1) enums ((attrs_assoc "name" attrs, line) :: commands)
+    | `El_start ((_, name), _) ->
+       warn ctx.xml_input "Don’t know what to do with element %s at feature scope." name;
+       drop ctx; aux1 depth enums commands
+    | `El_end when depth > 1 -> aux1 (depth - 1) enums commands
+    | `El_end -> enums, commands
+    | `Data _ ->
+       warn ctx.xml_input "Don’t know what to do with data at require/remove scope.";
+       aux1 depth enums commands
+    | `Dtd _ -> aux1 depth enums commands
+  in
+  let required_enums = Array.make 3 [] in
+  let required_commands = Array.make 3 [] in
+  let removed_enums = Array.make 3 [] in
+  let removed_commands = Array.make 3 [] in
+  let int_of_attrs_profile attrs = match attrs_assoc_opt "profile" attrs with
+    | Some "core" -> 1
+    | Some "compatibility" -> 2
+    | _ -> 0
+  in
+  let profile_of_int = function
+    | 0 -> Common
+    | 1 -> Core
+    | 2 -> Compatibility
+    | _ -> failwith "profile_of_int"
+  in
+  let rec aux2 () = match Xmlm.input ctx.xml_input with
+    | `El_start ((_, "require"), attrs) ->
+       let i = int_of_attrs_profile attrs in
+       let enums, commands = aux1 1 required_enums.(i) required_commands.(i) in
+       required_enums.(i) <- enums;
+       required_commands.(i) <- commands;
+       aux2 ()
+    | `El_start ((_, "remove"), attrs) ->
+       let i = int_of_attrs_profile attrs in
+       let enums, commands = aux1 1 removed_enums.(i) removed_commands.(i) in
+       removed_enums.(i) <- enums;
+       removed_commands.(i) <- commands;
+       aux2 ()
+    | `El_start ((_, name), _) ->
+       warn ctx.xml_input "Don’t know what to do with element %s at feature scope." name;
+       drop ctx; aux2 ()
+    | `El_end ->
+       for i = 0 to 2 do
+         let required_enums = required_enums.(i) in
+         let required_commands = required_commands.(i) in
+         let removed_enums = removed_enums.(i) in
+         let removed_commands = removed_commands.(i) in
+         let profile = profile_of_int i in
+         if required_enums <> [] || required_commands <> [] || removed_enums <> [] || removed_commands <> []
+         then ctx.features := { api; version; profile; required_enums; required_commands; removed_enums; removed_commands } :: !(ctx.features)
+       done
+    | `Data _ ->
+       warn ctx.xml_input "Don’t know what to do with data at feature scope.";
+       aux2 ()
+    | `Dtd _ -> aux2 ()
+  in
+  aux2 ()
+
+let rec registry_scope ctx = match Xmlm.input ctx.xml_input with
+  | `El_start ((_, "comment"), _)
+  | `El_start ((_, "types"), _)
+  | `El_start ((_, "kinds"), _)
+  | `El_start ((_, "extensions"), _) -> drop ctx; registry_scope ctx
+  | `El_start ((_, "commands"), _) -> commands_scope ctx; registry_scope ctx
+  | `El_start ((_, "enums"), attrs) ->
+     enums_scope ctx (attrs_assoc_opt "group" attrs <> Some "SpecialNumbers");
+     registry_scope ctx
+  | `El_start ((_, "feature"), attrs) -> feature_scope ctx attrs; registry_scope ctx
+  | `El_start ((_, name), _) ->
+     warn ctx.xml_input "Don’t know what to do with element %s at registry scope." name;
+     drop ctx; registry_scope ctx
+  | `El_end -> ()
+  | `Data _ ->
+     warn ctx.xml_input "Don’t know what to do with data at registry scope.";
+     registry_scope ctx
+  | `Dtd _ -> registry_scope ctx
+
+let rec global_scope ctx =
+  begin match Xmlm.input ctx.xml_input with
+  | `El_start ((_, "registry"), _) -> registry_scope ctx
+  | `El_start ((_, name), _) ->
+     warn ctx.xml_input "Don’t know what to do with element %s at global scope." name;
+     drop ctx
+  | `El_end | `Data _ -> assert false
+  | `Dtd _ -> ()
+  end;
+  if not (Xmlm.eoi ctx.xml_input) then global_scope ctx
+
 let load filename =
   let opengl_registry_in = open_in filename in
   let xml_input = Xmlm.make_input ~strip:true (`Channel opengl_registry_in) in
-  let warn fmt = Utils.warn "gl.xml" (Xmlm.pos xml_input) fmt in
-  let warn_at line fmt = Utils.warn_at "gl.xml" line fmt in
-  let enums_by_name = Hashtbl.create 4096 in
-  let commands_by_name = Hashtbl.create 4096 in
-  let features = ref [] in
-  let rec drop () = match Xmlm.input xml_input with
-    | `El_start _ -> drop (); drop ()
-    | `El_end -> ()
-    | `Data _ | `Dtd _ -> drop ()
-  in
-  let read_enum attrs =
-    let line = fst (Xmlm.pos xml_input) in
-    drop ();
-    try
-      let ename = attrs_assoc "name" attrs in
-      let value = attrs_assoc "value" attrs in
-      let groups = Option.fold ~none:[] ~some:(String.split_on_char ',') (attrs_assoc_opt "group" attrs) in
-      let value_group = attrs_assoc_opt "x_value_group" attrs in
-      let value_type = attrs_assoc_opt "x_value_type" attrs in
-      let value_length = attrs_assoc_opt "x_value_length" attrs in
-      { ename; value; groups; value_group; value_type; value_length; line }
-    with
-    | Not_found ->
-       warn_at line "Found enum with missing name or value (%s)"
-         (String.concat ", " (List.map (fun ((_, name), value) -> Printf.sprintf "%s = \"%s\"" name value) attrs));
-       raise Not_found
-  in
-  let read_param attrs =
-    let line = fst (Xmlm.pos xml_input) in
-    let gl_group, gl_class = match attrs_assoc_opt "group" attrs, attrs_assoc_opt "class" attrs with
-      (* Although the parameters expecting values from the {Shader,Program}BinaryFormat
-         groups are of type GLenum, no enums are actually defined to be in these groups.
-         Turning those two groups into classes has the effect of making related values be
-         of an abstract type in the context of this binding and allows actually using them. *)
-      | Some "ShaderBinaryFormat", None -> None, Some "shader_binary_format"
-      | Some "ProgramBinaryFormat", None -> None, Some "program_binary_format"
-      | g, c -> g, Option.map (String.map (function ' ' -> '_' | c -> c)) c
-    in
-    let gl_kind = attrs_assoc_opt "kind" attrs in
-    let length = attrs_assoc_opt "len" attrs in
-    let value_for = attrs_assoc_opt "x_value_for" attrs in
-    let rec aux depth gl_type pname data_is_name = match Xmlm.input xml_input with
-      | `El_start ((_, "name"), _) -> aux (depth + 1) gl_type pname true
-      | `El_start ((_, "ptype"), _) -> aux (depth + 1) gl_type pname false
-      | `El_start ((_, name), _) ->
-         warn "Don’t know what to do with element %s at param scope." name;
-         drop (); aux depth gl_type pname data_is_name
-      | `El_end when depth > 1 -> aux (depth - 1) gl_type pname false
-      | `El_end ->
-         if gl_class <> None && not (Array.exists (String.contains_string gl_type) [|"GLuint"; "GLsync"; "GLenum"; "const void *"|]) then
-           warn "Found parameter \"%s\" with non-empty class \"%s\" and unexpected type \"%s\"."
-             pname (Option.get gl_class) gl_type;
-         if Array.fold_left (fun c o -> if o = None then c else c + 1) 0 [|gl_group; gl_class; gl_kind|] > 1 then
-           [ "group", gl_group; "class", gl_class; "kind", gl_kind ]
-           |> List.filter_map (fun (n, o) -> Option.map (fun o -> Printf.sprintf "%s: \"%s\"" n o) o)
-           |> String.concat ", "
-           |> warn "Found parameter \"%s\" with more than one attribute among group, class or kind (%s)." pname;
-         let caml_type = caml_type_of_param gl_type gl_group gl_class length value_for in
-         { pname; gl_type; caml_type; length; value_for; line }
-      | `Data str when data_is_name && pname = "" -> aux depth gl_type str true
-      | `Data str when data_is_name ->
-         warn "Found parameter with several names (current: \"%s\", new: \"%s\"); keeping current name." pname str;
-         aux depth gl_type pname data_is_name
-      | `Data str when gl_type = "" -> aux depth str pname false
-      | `Data str -> aux depth (Printf.sprintf "%s %s" gl_type str) pname false
-      | `Dtd _ -> aux depth gl_type pname data_is_name
-    in
-    aux 1 "" "" false
-  in
-  let enums_scope propagate_groups =
-    let rec aux acc = match Xmlm.input xml_input with
-      | `El_start ((_, "unused"), _) -> drop (); aux acc
-      | `El_start ((_, "enum"), attrs) -> begin
-          try aux (read_enum attrs :: acc)
-          with Not_found -> aux acc
-        end
-      | `El_start ((_, name), _) ->
-         warn "Don’t know what to do with element %s at enums scope." name;
-         drop (); aux acc
-      | `El_end ->
-         List.iter (fun enum ->
-             match Hashtbl.find_opt enums_by_name enum.ename with
-             | None -> Hashtbl.add enums_by_name enum.ename enum
-             | Some current ->
-                warn_at enum.line "Found duplicated enum \"%s\" (current value: \"%s\", new value: \"%s\"); keeping current value."
-                  enum.ename current.value enum.value
-           ) (if propagate_groups then propagate_groups_by_value acc else acc)
-      | `Data _ ->
-         warn "Don’t know what to do with data at enums scope.";
-         aux acc
-      | `Dtd _ -> aux acc
-    in
-    aux []
-  in
-  let command_scope () =
-    let rec aux proto params alias = match Xmlm.input xml_input with
-      | `El_start ((_, "glx"), _)
-      | `El_start ((_, "vecequiv"), _) -> drop (); aux proto params alias
-      | `El_start ((_, "alias"), attrs) when alias <> "" ->
-         warn "Command %s aliases several commands (current alias: %s, new alias: %s); keeping current alias."
-           proto.pname alias (attrs_assoc "name" attrs);
-         drop (); aux proto params alias
-      | `El_start ((_, "alias"), attrs) ->
-         let alias = attrs_assoc "name" attrs in
-         drop (); aux proto params alias
-      | `El_start ((_, "param"), attrs) ->
-         let param = read_param attrs in
-         aux proto (param :: params) alias
-      | `El_start ((_, "proto"), _) when proto != null_param ->
-         warn "Command %s declares several prototypes; keeping current prototype." proto.pname;
-         drop (); aux proto params alias
-      | `El_start ((_, "proto"), attrs) ->
-         let proto = read_param attrs in
-         aux proto params alias
-      | `El_start ((_, name), _) ->
-         warn "Don’t know what to do with element %s at command scope." name;
-         drop (); aux proto params alias
-      | `El_end when proto == null_param ->
-         warn "Found command without prototype."
-      | `El_end when Hashtbl.mem commands_by_name proto.pname ->
-         warn_at proto.line "Found duplicated command %s; keeping current command." proto.pname
-      | `El_end -> Hashtbl.add commands_by_name proto.pname { proto; params = List.rev params; alias; line = proto.line }
-      | `Data _ ->
-         warn "Don’t know what to do with data at command scope.";
-         aux proto params alias
-      | `Dtd _ -> aux proto params alias
-    in
-    aux null_param [] ""
-  in
-  let rec commands_scope () = match Xmlm.input xml_input with
-    | `El_start ((_, "command"), _) -> command_scope (); commands_scope ()
-    | `El_start ((_, name), _) ->
-       warn "Don’t know what to do with element %s at commands scope." name;
-       drop (); commands_scope ()
-    | `El_end -> ()
-    | `Data _ ->
-       warn "Don’t know what to do with data at commands scope.";
-       commands_scope ()
-    | `Dtd _ -> commands_scope ()
-  in
-  let feature_scope attrs =
-    let api = api_of_string (attrs_assoc "api" attrs) in
-    let version = attrs_assoc "number" attrs in
-    let rec aux1 depth enums commands = match Xmlm.input xml_input with
-      | `El_start ((_, "type"), _) -> drop (); aux1 depth enums commands
-      | `El_start ((_, "enum"), attrs) ->
-         let line = fst (Xmlm.pos xml_input) in
-         aux1 (depth + 1) ((attrs_assoc "name" attrs, line) :: enums) commands
-      | `El_start ((_, "command"), attrs) ->
-         let line = fst (Xmlm.pos xml_input) in
-         aux1 (depth + 1) enums ((attrs_assoc "name" attrs, line) :: commands)
-      | `El_start ((_, name), _) ->
-         warn "Don’t know what to do with element %s at feature scope." name;
-         drop (); aux1 depth enums commands
-      | `El_end when depth > 1 -> aux1 (depth - 1) enums commands
-      | `El_end -> enums, commands
-      | `Data _ ->
-         warn "Don’t know what to do with data at require/remove scope.";
-         aux1 depth enums commands
-      | `Dtd _ -> aux1 depth enums commands
-    in
-    let required_enums = Array.make 3 [] in
-    let required_commands = Array.make 3 [] in
-    let removed_enums = Array.make 3 [] in
-    let removed_commands = Array.make 3 [] in
-    let int_of_attrs_profile attrs = match attrs_assoc_opt "profile" attrs with
-      | Some "core" -> 1
-      | Some "compatibility" -> 2
-      | _ -> 0
-    in
-    let profile_of_int = function
-      | 0 -> Common
-      | 1 -> Core
-      | 2 -> Compatibility
-      | _ -> failwith "profile_of_int"
-    in
-    let rec aux2 () = match Xmlm.input xml_input with
-      | `El_start ((_, "require"), attrs) ->
-         let i = int_of_attrs_profile attrs in
-         let enums, commands = aux1 1 required_enums.(i) required_commands.(i) in
-         required_enums.(i) <- enums;
-         required_commands.(i) <- commands;
-         aux2 ()
-      | `El_start ((_, "remove"), attrs) ->
-         let i = int_of_attrs_profile attrs in
-         let enums, commands = aux1 1 removed_enums.(i) removed_commands.(i) in
-         removed_enums.(i) <- enums;
-         removed_commands.(i) <- commands;
-         aux2 ()
-      | `El_start ((_, name), _) ->
-         warn "Don’t know what to do with element %s at feature scope." name;
-         drop (); aux2 ()
-      | `El_end ->
-         for i = 0 to 2 do
-           let required_enums = required_enums.(i) in
-           let required_commands = required_commands.(i) in
-           let removed_enums = removed_enums.(i) in
-           let removed_commands = removed_commands.(i) in
-           let profile = profile_of_int i in
-           if required_enums <> [] || required_commands <> [] || removed_enums <> [] || removed_commands <> []
-           then features := { api; version; profile; required_enums; required_commands; removed_enums; removed_commands } :: !features
-         done
-      | `Data _ ->
-         warn "Don’t know what to do with data at feature scope.";
-         aux2 ()
-      | `Dtd _ -> aux2 ()
-    in
-    aux2 ()
-  in
-  let rec registry_scope () = match Xmlm.input xml_input with
-    | `El_start ((_, "comment"), _)
-    | `El_start ((_, "types"), _)
-    | `El_start ((_, "kinds"), _)
-    | `El_start ((_, "extensions"), _) -> drop (); registry_scope ()
-    | `El_start ((_, "commands"), _) -> commands_scope (); registry_scope ()
-    | `El_start ((_, "enums"), attrs) ->
-       enums_scope (attrs_assoc_opt "group" attrs <> Some "SpecialNumbers");
-       registry_scope ()
-    | `El_start ((_, "feature"), attrs) -> feature_scope attrs; registry_scope ()
-    | `El_start ((_, name), _) ->
-       warn "Don’t know what to do with element %s at registry scope." name;
-       drop (); registry_scope ()
-    | `El_end -> ()
-    | `Data _ ->
-       warn "Don’t know what to do with data at registry scope.";
-       registry_scope ()
-    | `Dtd _ -> registry_scope ()
-  in
-  let rec global_scope () =
-    begin match Xmlm.input xml_input with
-    | `El_start ((_, "registry"), _) -> registry_scope ()
-    | `El_start ((_, name), _) ->
-       warn "Don’t know what to do with element %s at global scope." name;
-       drop ()
-    | `El_end | `Data _ -> assert false
-    | `Dtd _ -> ()
-    end;
-    if not (Xmlm.eoi xml_input) then global_scope ()
-  in
-  global_scope ();
+  let ctx = {
+    xml_input;
+    enums_by_name = Hashtbl.create 4096;
+    commands_by_name = Hashtbl.create 4096;
+    features = ref [];
+  } in
+  global_scope ctx;
   close_in_noerr opengl_registry_in;
-  enums_by_name, commands_by_name, List.rev !features
+  ctx.enums_by_name, ctx.commands_by_name, List.rev !(ctx.features)
